@@ -1,6 +1,10 @@
 @echo off
 rem Double-click to run a GrowWell hub on Windows. The first run needs internet to install.
 cd /d "%~dp0"
+rem Kept outside this folder, because OneDrive and similar tools can lock or copy the hub's database and keys.
+set "HOME_DIR=%LOCALAPPDATA%\GrowWell"
+set "VENV=%HOME_DIR%\venv"
+if not defined GROWWELL_DATA set "GROWWELL_DATA=%HOME_DIR%\data"
 where py >nul 2>nul && (set "PY=py -3") || (set "PY=python")
 %PY% -c "import sys; sys.exit(sys.version_info < (3, 10))" 2>nul
 if errorlevel 1 (
@@ -9,16 +13,15 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist .venv\ready (
+if not exist "%VENV%\ready" (
   echo Installing GrowWell. This happens once and takes a minute or two.
-  %PY% -m venv .venv || goto failed
-  .venv\Scripts\python -m pip install --disable-pip-version-check -q -r server\requirements.txt || goto failed
-  echo ok> .venv\ready
+  %PY% -m venv "%VENV%" || goto failed
+  "%VENV%\Scripts\python.exe" -m pip install --disable-pip-version-check -q -r server\requirements.txt || goto failed
+  echo ok> "%VENV%\ready"
 )
-set "GROWWELL_DATA=%~dp0growwell-data"
-start "" /b cmd /c "timeout /t 3 >nul & start http://localhost:8080"
+start "" /b cmd /c "timeout /t 4 >nul & start http://localhost:8080"
 cd server
-..\.venv\Scripts\python -m growwell
+"%VENV%\Scripts\python.exe" -m growwell
 pause
 exit /b 0
 :failed
