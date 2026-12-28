@@ -1,0 +1,20 @@
+[
+  {"q": {"type": "single", "answer": 1}, "a": 1, "ok": true},
+  {"q": {"type": "single", "answer": 1}, "a": 0, "ok": false},
+  {"q": {"type": "single", "answer": 1}, "a": "1", "ok": false},
+  {"q": {"type": "single", "answer": 0}, "a": null, "ok": false},
+  {"q": {"type": "multi", "answer": [0, 2]}, "a": [2, 0], "ok": true},
+  {"q": {"type": "multi", "answer": [0, 2]}, "a": [0], "ok": false},
+  {"q": {"type": "multi", "answer": [0, 2]}, "a": [0, 1, 2], "ok": false},
+  {"q": {"type": "number", "answer": 0.75}, "a": "3/4", "ok": true},
+  {"q": {"type": "number", "answer": 0.75}, "a": " 0,75 ", "ok": true},
+  {"q": {"type": "number", "answer": 12}, "a": "12.0", "ok": true},
+  {"q": {"type": "number", "answer": 12}, "a": "1/0", "ok": false},
+  {"q": {"type": "number", "answer": 12}, "a": "", "ok": false},
+  {"q": {"type": "number", "answer": 12}, "a": "1e1", "ok": false},
+  {"q": {"type": "number", "answer": 3.14, "tolerance": 0.01}, "a": "3.15", "ok": true},
+  {"q": {"type": "number", "answer": 3.14, "tolerance": 0.01}, "a": "3.2", "ok": false},
+  {"q": {"type": "text", "answer": ["evaporation"]}, "a": "  Evaporation ", "ok": true},
+  {"q": {"type": "text", "answer": ["water vapour", "water vapor"]}, "a": "Water   Vapor", "ok": true},
+  {"q": {"type": "text", "answer": ["evaporation"]}, "a": "condensation", "ok": false}
+]

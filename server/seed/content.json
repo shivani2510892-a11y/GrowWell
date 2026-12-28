@@ -1,0 +1,569 @@
+[
+ {
+  "id": "fraction-bars",
+  "kind": "image",
+  "title": "Fraction bars",
+  "subject": "Maths",
+  "topic": "Fractions",
+  "level": 1,
+  "description": "One half, two quarters and four eighths.",
+  "file": "fraction-bars.svg"
+ },
+ {
+  "id": "water-cycle-picture",
+  "kind": "image",
+  "title": "Water cycle diagram",
+  "subject": "Science",
+  "topic": "Water",
+  "level": 1,
+  "description": "The four steps of the water cycle.",
+  "file": "water-cycle.svg"
+ },
+ {
+  "id": "leaf-picture",
+  "kind": "image",
+  "title": "Photosynthesis diagram",
+  "subject": "Science",
+  "topic": "Plants",
+  "level": 2,
+  "description": "What a leaf takes in and gives out.",
+  "file": "leaf.svg"
+ },
+ {
+  "id": "fractions-practice",
+  "kind": "pdf",
+  "title": "Fractions practice sheet",
+  "subject": "Maths",
+  "topic": "Fractions",
+  "level": 2,
+  "description": "Twelve problems with answers on page 2.",
+  "file": "fractions-practice.pdf"
+ },
+ {
+  "id": "equal-fractions",
+  "kind": "lesson",
+  "title": "Fractions that are equal",
+  "subject": "Maths",
+  "topic": "Fractions",
+  "level": 1,
+  "description": "Why 1/2 and 2/4 are the same amount, and how to simplify.",
+  "requires": [],
+  "attachments": [
+   "fraction-bars"
+  ],
+  "content": {
+   "body": "A fraction describes part of a whole. In **3/4**, the bottom number says the whole is cut into 4 equal parts. The top number says we have 3 of them.\n\n![Three bars of the same length, cut into 2, 4 and 8 parts, each with half shaded](res:fraction-bars)\n\n## The same amount, cut differently\n\nLook at the bars. One half, two quarters and four eighths all cover the same length. We call these **equivalent fractions**.\n\nTo make an equivalent fraction, multiply the top and the bottom by the same number:\n\n- 1/2 → multiply both by 2 → 2/4\n- 1/2 → multiply both by 4 → 4/8\n\nYou have not changed the amount. You have only cut it into smaller pieces.\n\n## Making a fraction simpler\n\nGo the other way by dividing the top and bottom by the same number. To simplify **6/9**, notice that 3 divides into both:\n\n- 6 ÷ 3 = 2\n- 9 ÷ 3 = 3\n\nSo 6/9 = **2/3**. Nothing bigger than 1 divides into both 2 and 3, so this is the simplest form.\n\n> **Try it.** Fold a sheet of paper in half and shade one side. Now fold it in half again and open it. How many quarters are shaded?"
+  }
+ },
+ {
+  "id": "adding-fractions",
+  "kind": "lesson",
+  "title": "Adding fractions",
+  "subject": "Maths",
+  "topic": "Fractions",
+  "level": 2,
+  "description": "Add fractions by first cutting them into pieces of the same size.",
+  "requires": [
+   "equal-fractions"
+  ],
+  "attachments": [
+   "fractions-practice"
+  ],
+  "content": {
+   "body": "You can only add pieces that are the **same size**.\n\n## Same bottom number\n\nIf the bottom numbers match, add the tops and keep the bottom.\n\n**1/5 + 3/5 = 4/5**\n\nOne fifth and three fifths make four fifths. The pieces are still fifths, so the bottom does not change.\n\n## Different bottom numbers\n\nFor **1/2 + 1/3**, halves and thirds are different sizes. Find a number that both 2 and 3 divide into. The smallest is 6.\n\n1. 1/2 = 3/6\n2. 1/3 = 2/6\n3. 3/6 + 2/6 = **5/6**\n\n## A common mistake\n\nDo not add the bottoms. 1/2 + 1/2 is **not** 2/4. Two halves make one whole, and 2/4 is only a half.\n\n> **Try it.** Meena walks 1/4 of the way to school, rests, then walks another 1/2. How much of the way has she walked? Turn 1/2 into quarters first."
+  }
+ },
+ {
+  "id": "percentages",
+  "kind": "lesson",
+  "title": "Percentages in the market",
+  "subject": "Maths",
+  "topic": "Percentages",
+  "level": 3,
+  "description": "Use percentages to work out discounts and compare prices.",
+  "requires": [
+   "adding-fractions"
+  ],
+  "attachments": [],
+  "content": {
+   "body": "**Per cent** means *out of every hundred*. 25% is 25 out of 100, which is 25/100, or 1/4.\n\n## Useful ones to remember\n\n| Percentage | Fraction | Quick method |\n|---|---|---|\n| 50% | 1/2 | divide by 2 |\n| 25% | 1/4 | divide by 4 |\n| 10% | 1/10 | divide by 10 |\n| 1% | 1/100 | divide by 100 |\n\n## Building others\n\nFind **30% of 240** by starting with 10%.\n\n- 10% of 240 = 24\n- 30% is three of those: 3 × 24 = **72**\n\n## Discounts\n\nA 400-rupee bag has 15% off.\n\n1. 10% of 400 = 40\n2. 5% is half of that = 20\n3. 15% = 40 + 20 = 60\n4. New price = 400 − 60 = **340 rupees**\n\n> **Try it.** One shop takes 20% off a 500-rupee shirt. Another takes 90 rupees off. Which shop is cheaper?"
+  }
+ },
+ {
+  "id": "water-cycle",
+  "kind": "lesson",
+  "title": "The water cycle",
+  "subject": "Science",
+  "topic": "Water",
+  "level": 1,
+  "description": "Follow a drop of water from the sea to the sky and back.",
+  "requires": [],
+  "attachments": [
+   "water-cycle-picture"
+  ],
+  "content": {
+   "body": "The water in your cup is very old. The same water has been moving between sea, sky and land for billions of years. This journey is called the **water cycle**.\n\n![The sun heats the sea, water vapour rises, clouds form, rain falls on hills and a river runs back to the sea](res:water-cycle-picture)\n\n## Four steps\n\n1. **Evaporation.** The sun warms seas, lakes and rivers. Some of the water turns into a gas called *water vapour* and rises.\n2. **Condensation.** High up, the air is cold. The vapour turns back into tiny drops, which gather as clouds.\n3. **Precipitation.** The drops join and grow heavy. They fall as rain, snow or hail.\n4. **Collection.** Water runs into rivers, soaks into the ground to fill wells, and returns to the sea.\n\nPlants help too. They take in water through their roots and release vapour from their leaves. This is called **transpiration**.\n\n## See it yourself\n\nPut a little water in a clear bottle, close it, and leave it in the sun. After a few hours, look at the inside near the top. The drops there evaporated from below and condensed again."
+  }
+ },
+ {
+  "id": "photosynthesis",
+  "kind": "lesson",
+  "title": "How plants make food",
+  "subject": "Science",
+  "topic": "Plants",
+  "level": 2,
+  "description": "What leaves need, what they make, and why we depend on them.",
+  "requires": [
+   "water-cycle"
+  ],
+  "attachments": [
+   "leaf-picture"
+  ],
+  "content": {
+   "body": "Animals eat food. Plants **make** it. The process is called **photosynthesis**, and it happens mostly in the leaves.\n\n![A leaf taking in sunlight, water and carbon dioxide, and giving out oxygen and sugar](res:leaf-picture)\n\n## What goes in\n\n- **Sunlight**, caught by a green substance called *chlorophyll*\n- **Water**, carried up from the roots\n- **Carbon dioxide**, a gas that enters through tiny holes in the leaf called *stomata*\n\n## What comes out\n\n- **Sugar** (glucose), which the plant uses to live and grow\n- **Oxygen**, which is released into the air\n\ncarbon dioxide + water + light → sugar + oxygen\n\n## Why it matters\n\nAlmost every meal begins with photosynthesis. Rice stores the sugar as starch. A goat eats leaves, and we drink its milk. The oxygen we breathe also comes from plants and from tiny living things in the sea.\n\n> **Try it.** Cover part of a leaf with dark paper for a few days, leaving it on the plant. Then compare the covered part with the rest."
+  }
+ },
+ {
+  "id": "safe-water",
+  "kind": "lesson",
+  "title": "Making water safe to drink",
+  "subject": "Health",
+  "topic": "Safe water",
+  "level": 1,
+  "description": "Clear water can still carry germs. Learn how to treat and store it.",
+  "requires": [],
+  "attachments": [],
+  "content": {
+   "body": "Water can look perfectly clear and still carry germs that cause diarrhoea, cholera and typhoid. You cannot see, smell or taste most of them.\n\n## Boil it\n\n1. If the water is cloudy, let it settle and pour it through a clean cloth first.\n2. Heat it to a **rolling boil**, with large bubbles that keep coming when you stir.\n3. Keep it boiling for **1 minute**. In places higher than 2,000 metres, boil for 3 minutes.\n4. Let it cool with the lid on.\n\nA cloth removes dirt, but **not** germs. Filtering through cloth is only the first step.\n\n## Keep it safe\n\nClean water can become unsafe again. Store it in a clean container with a lid. Pour the water out or use a tap or a long-handled ladle, so that hands and cups never touch it.\n\n## Wash your hands\n\nUse soap for about 20 seconds after using the toilet and before you eat or cook.\n\n> **Boiling does not remove chemicals.** If a well is marked unsafe because of arsenic, fluoride or pesticides, do not drink from it, even after boiling."
+  }
+ },
+ {
+  "id": "equal-fractions-quiz",
+  "kind": "quiz",
+  "title": "Quiz: equal fractions",
+  "subject": "Maths",
+  "topic": "Fractions",
+  "level": 1,
+  "description": "5 questions on “Fractions that are equal”.",
+  "lesson_id": "equal-fractions",
+  "content": {
+   "questions": [
+    {
+     "id": "q1",
+     "explain": "Multiply the top and bottom of 1/2 by 4 to get 4/8.",
+     "type": "single",
+     "prompt": "Which fraction is equal to 1/2?",
+     "answer": 1,
+     "options": [
+      "2/3",
+      "4/8",
+      "3/5",
+      "1/4"
+     ]
+    },
+    {
+     "id": "q2",
+     "explain": "3 × 4 = 12, so multiply the top by 4 too: 2 × 4 = 8.",
+     "type": "number",
+     "prompt": "Fill in the missing number: 2/3 = ?/12",
+     "answer": 8
+    },
+    {
+     "id": "q3",
+     "explain": "5 divides into both: 10 ÷ 5 = 2 and 15 ÷ 5 = 3.",
+     "type": "single",
+     "prompt": "What is 10/15 in its simplest form?",
+     "answer": 2,
+     "options": [
+      "5/10",
+      "1/5",
+      "2/3",
+      "10/15"
+     ]
+    },
+    {
+     "id": "q4",
+     "explain": "6/8 is 3/4 with both parts doubled. 9/12 is 3/4 with both parts multiplied by 3.",
+     "type": "multi",
+     "prompt": "Choose every fraction equal to 3/4.",
+     "answer": [
+      0,
+      2
+     ],
+     "options": [
+      "6/8",
+      "4/5",
+      "9/12",
+      "3/8"
+     ]
+    },
+    {
+     "id": "q5",
+     "explain": "2/8 simplifies to 1/4.",
+     "type": "single",
+     "prompt": "Ravi eats 2/8 of a roti. Asha eats 1/4 of one the same size. Who ate more?",
+     "answer": 2,
+     "options": [
+      "Ravi",
+      "Asha",
+      "They ate the same"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "adding-fractions-quiz",
+  "kind": "quiz",
+  "title": "Quiz: adding fractions",
+  "subject": "Maths",
+  "topic": "Fractions",
+  "level": 2,
+  "description": "5 questions on “Adding fractions”.",
+  "lesson_id": "adding-fractions",
+  "content": {
+   "questions": [
+    {
+     "id": "q1",
+     "explain": "The pieces are the same size, so add the tops and keep the 7.",
+     "type": "single",
+     "prompt": "2/7 + 3/7 = ?",
+     "answer": 1,
+     "options": [
+      "5/14",
+      "5/7",
+      "6/7",
+      "1/7"
+     ]
+    },
+    {
+     "id": "q2",
+     "explain": "1/2 = 2/4, and 2/4 + 1/4 = 3/4.",
+     "type": "number",
+     "prompt": "1/2 + 1/4 = ? Write a fraction or a decimal.",
+     "answer": 0.75
+    },
+    {
+     "id": "q3",
+     "explain": "12 is the smallest number that 3 and 4 both divide into.",
+     "type": "single",
+     "prompt": "What do you do first to work out 1/3 + 1/4?",
+     "answer": 1,
+     "options": [
+      "Add 3 and 4",
+      "Turn both into twelfths",
+      "Add the tops",
+      "Turn both into sevenths"
+     ]
+    },
+    {
+     "id": "q4",
+     "explain": "1/3 = 2/6, and 2/6 + 1/6 = 3/6 = 1/2.",
+     "type": "number",
+     "prompt": "1/3 + 1/6 = ? Write a fraction.",
+     "answer": 0.5
+    },
+    {
+     "id": "q5",
+     "explain": "The bottom number stays the same: 2/2 = 1.",
+     "type": "single",
+     "prompt": "Why is 1/2 + 1/2 = 2/4 wrong?",
+     "answer": 0,
+     "options": [
+      "2/4 is only a half, but two halves make a whole",
+      "You should subtract",
+      "Halves cannot be added"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "percentages-quiz",
+  "kind": "quiz",
+  "title": "Quiz: percentages",
+  "subject": "Maths",
+  "topic": "Percentages",
+  "level": 3,
+  "description": "5 questions on “Percentages in the market”.",
+  "lesson_id": "percentages",
+  "content": {
+   "questions": [
+    {
+     "id": "q1",
+     "explain": "Divide by 10.",
+     "type": "number",
+     "prompt": "What is 10% of 350?",
+     "answer": 35
+    },
+    {
+     "id": "q2",
+     "explain": "25/100 simplifies to 1/4.",
+     "type": "single",
+     "prompt": "25% is the same as…",
+     "answer": 1,
+     "options": [
+      "1/25",
+      "1/4",
+      "2/5",
+      "1/5"
+     ]
+    },
+    {
+     "id": "q3",
+     "explain": "10% is 8, and 3 × 8 = 24.",
+     "type": "number",
+     "prompt": "What is 30% of 80?",
+     "answer": 24
+    },
+    {
+     "id": "q4",
+     "explain": "20% of 600 is 120, and 600 − 120 = 480.",
+     "type": "number",
+     "prompt": "A 600-rupee radio has 20% off. What is the new price in rupees?",
+     "answer": 480
+    },
+    {
+     "id": "q5",
+     "explain": "3/5 = 60%, which is more than 55%, 50% and 45%.",
+     "type": "single",
+     "prompt": "Which is the largest?",
+     "answer": 2,
+     "options": [
+      "1/2",
+      "45%",
+      "3/5",
+      "0.55"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "water-cycle-quiz",
+  "kind": "quiz",
+  "title": "Quiz: the water cycle",
+  "subject": "Science",
+  "topic": "Water",
+  "level": 1,
+  "description": "5 questions on “The water cycle”.",
+  "lesson_id": "water-cycle",
+  "content": {
+   "questions": [
+    {
+     "id": "q1",
+     "explain": "The sun's heat turns some of the water into vapour.",
+     "type": "single",
+     "prompt": "What makes water evaporate from the sea?",
+     "answer": 1,
+     "options": [
+      "The moon",
+      "Heat from the sun",
+      "Fish",
+      "Salt"
+     ]
+    },
+    {
+     "id": "q2",
+     "explain": "Condensation happens when the vapour cools.",
+     "type": "text",
+     "prompt": "What is the name for water vapour turning back into drops?",
+     "answer": [
+      "condensation",
+      "condensing"
+     ]
+    },
+    {
+     "id": "q3",
+     "explain": "Precipitation is water falling from clouds, liquid or frozen.",
+     "type": "multi",
+     "prompt": "Which of these are precipitation?",
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "options": [
+      "Rain",
+      "Snow",
+      "Wind",
+      "Hail"
+     ]
+    },
+    {
+     "id": "q4",
+     "explain": "Rain soaks into the ground and collects there.",
+     "type": "single",
+     "prompt": "Where does well water come from?",
+     "answer": 0,
+     "options": [
+      "Water that soaked into the ground",
+      "It is made by rock",
+      "Only from the sea"
+     ]
+    },
+    {
+     "id": "q5",
+     "explain": "Transpiration adds water vapour to the air.",
+     "type": "single",
+     "prompt": "Plants release water vapour from their leaves. This is called…",
+     "answer": 1,
+     "options": [
+      "collection",
+      "transpiration",
+      "hail"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "photosynthesis-quiz",
+  "kind": "quiz",
+  "title": "Quiz: how plants make food",
+  "subject": "Science",
+  "topic": "Plants",
+  "level": 2,
+  "description": "5 questions on “How plants make food”.",
+  "lesson_id": "photosynthesis",
+  "content": {
+   "questions": [
+    {
+     "id": "q1",
+     "explain": "Sugar is what the plant makes, not what it needs.",
+     "type": "multi",
+     "prompt": "What does a plant need for photosynthesis?",
+     "answer": [
+      0,
+      1,
+      2
+     ],
+     "options": [
+      "Sunlight",
+      "Carbon dioxide",
+      "Water",
+      "Sugar"
+     ]
+    },
+    {
+     "id": "q2",
+     "explain": "Oxygen is released through the stomata.",
+     "type": "single",
+     "prompt": "Which gas do plants release during photosynthesis?",
+     "answer": 1,
+     "options": [
+      "Carbon dioxide",
+      "Oxygen",
+      "Nitrogen"
+     ]
+    },
+    {
+     "id": "q3",
+     "explain": "Chlorophyll also gives leaves their colour.",
+     "type": "text",
+     "prompt": "What is the green substance that catches sunlight?",
+     "answer": [
+      "chlorophyll",
+      "chlorophyl"
+     ]
+    },
+    {
+     "id": "q4",
+     "explain": "Stomata are tiny holes, mostly on the underside of the leaf.",
+     "type": "single",
+     "prompt": "Where does carbon dioxide enter the leaf?",
+     "answer": 1,
+     "options": [
+      "Through the roots",
+      "Through the stomata",
+      "Through the stem"
+     ]
+    },
+    {
+     "id": "q5",
+     "explain": "Without light there is no photosynthesis, so no new food.",
+     "type": "single",
+     "prompt": "Why does a plant kept in the dark stop growing well?",
+     "answer": 1,
+     "options": [
+      "It gets too cold",
+      "It cannot make sugar",
+      "It has too much oxygen"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "safe-water-quiz",
+  "kind": "quiz",
+  "title": "Quiz: safe water",
+  "subject": "Health",
+  "topic": "Safe water",
+  "level": 1,
+  "description": "5 questions on “Making water safe to drink”.",
+  "lesson_id": "safe-water",
+  "content": {
+   "questions": [
+    {
+     "id": "q1",
+     "explain": "Germs are too small to see.",
+     "type": "single",
+     "prompt": "The water from a pond looks clear. Is it safe to drink?",
+     "answer": 1,
+     "options": [
+      "Yes, clear water is clean",
+      "Not without treating it",
+      "Only in the morning"
+     ]
+    },
+    {
+     "id": "q2",
+     "explain": "One minute, or three minutes above 2,000 metres.",
+     "type": "number",
+     "prompt": "At low altitude, for how many minutes should water keep a rolling boil?",
+     "answer": 1
+    },
+    {
+     "id": "q3",
+     "explain": "You still need to boil it.",
+     "type": "single",
+     "prompt": "What does pouring water through a cloth do?",
+     "answer": 1,
+     "options": [
+      "Kills all germs",
+      "Removes some dirt",
+      "Removes chemicals"
+     ]
+    },
+    {
+     "id": "q4",
+     "explain": "Hands and cups can carry germs into clean water.",
+     "type": "multi",
+     "prompt": "Which habits keep stored water safe?",
+     "answer": [
+      0,
+      2
+     ],
+     "options": [
+      "A lid on the container",
+      "Dipping cups in by hand",
+      "Using a tap or ladle"
+     ]
+    },
+    {
+     "id": "q5",
+     "explain": "Boiling does not remove chemicals such as arsenic.",
+     "type": "single",
+     "prompt": "A well is marked unsafe because of arsenic. What should you do?",
+     "answer": 1,
+     "options": [
+      "Boil the water longer",
+      "Use a different source",
+      "Filter it through cloth"
+     ]
+    }
+   ]
+  }
+ }
+]

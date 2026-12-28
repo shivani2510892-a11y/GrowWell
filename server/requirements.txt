@@ -1,0 +1,9 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+SQLAlchemy>=2.0
+cryptography>=43
+zeroconf>=0.132
+httpx>=0.27
+python-multipart>=0.0.12
+# Only needed when DATABASE_URL points at PostgreSQL or Supabase:
+psycopg[binary]>=3.2
