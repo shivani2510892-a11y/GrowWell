@@ -150,7 +150,10 @@ class Database:
     def __init__(self, url: str):
         self.is_sqlite = url.startswith("sqlite")
         args: dict[str, Any] = {"check_same_thread": False, "timeout": 30} if self.is_sqlite else {}
-        self.engine = create_engine(url, connect_args=args, pool_pre_ping=not self.is_sqlite)
+        # One SQLite connection per request thread, so a full class doesn't queue for them.
+        # A cloud database has its own limit, so there the default stays.
+        pool = {"pool_size": 45} if self.is_sqlite else {"pool_pre_ping": True}
+        self.engine = create_engine(url, connect_args=args, **pool)
         self._write_lock = threading.RLock()
         if self.is_sqlite:
             @event.listens_for(self.engine, "connect")

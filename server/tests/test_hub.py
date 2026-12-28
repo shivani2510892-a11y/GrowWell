@@ -99,6 +99,28 @@ def test_pull_pages_lose_nothing(hub):
     assert len(seen) == len(set(seen)) == 25
 
 
+def test_a_write_between_two_reads_is_not_skipped(hub):
+    from growwell import sync
+    quiz, asha = hub.publish(), hub.join()
+    late = attempt(quiz, {"a": 1})
+
+    class Interrupted:
+        """Lets another request write just after the records have been read."""
+        def __init__(self, c):
+            self.c = c
+
+        def execute(self, query):
+            result = self.c.execute(query).freeze()()
+            if "FROM records" in str(query) and late:
+                asha.push(dict(late))
+                late.clear()
+            return result
+
+    with hub.app.state.db.read() as c:
+        _, cursor, _ = sync.student_changes(Interrupted(c), asha.id, 0)
+    assert len(asha.pull(cursor)["changes"]["records"]) == 1
+
+
 def test_students_cannot_see_or_reuse_each_others_records(hub):
     quiz, asha, ravi = hub.publish(), hub.join(), hub.join("Ravi", "9999")
     item = attempt(quiz, {"a": 1})

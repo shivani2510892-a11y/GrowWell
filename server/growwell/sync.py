@@ -16,7 +16,7 @@ from sqlalchemy import insert, select, update
 from sqlalchemy.engine import Connection
 
 from . import grading
-from .db import next_seq, now_ms, progress, records, resource_versions, resources, rows, users
+from .db import counter, next_seq, now_ms, progress, records, resource_versions, resources, rows, users
 
 RECORD_TYPES = ("attempt", "completion", "transfer")
 MAX_PAYLOAD = 64 * 1024
@@ -151,11 +151,14 @@ def changes(c: Connection, queries: dict[str, Any], since: int, limit: int) -> t
 
     Returns (rows by table, next cursor, whether more remain).
     """
+    # The tables are read one after another while others keep writing. Fixing the upper
+    # limit first stops the cursor from passing a row that arrived in between.
+    upto = c.execute(select(counter.c.value)).scalar_one()
     page: dict[str, list[dict]] = {}
     cutoff = None
     for name, query in queries.items():
         seq = query.selected_columns.seq
-        got = rows(c.execute(query.where(seq > since).order_by(seq).limit(limit + 1)))
+        got = rows(c.execute(query.where(seq > since, seq <= upto).order_by(seq).limit(limit + 1)))
         if len(got) > limit:
             got = got[:limit]
             cutoff = min(cutoff or got[-1]["seq"], got[-1]["seq"])
@@ -163,7 +166,7 @@ def changes(c: Connection, queries: dict[str, Any], since: int, limit: int) -> t
     if cutoff is not None:
         page = {k: [r for r in v if r["seq"] <= cutoff] for k, v in page.items()}
         return page, cutoff, True
-    return page, max([since, *(r["seq"] for v in page.values() for r in v)]), False
+    return page, max(since, upto), False
 
 
 def student_changes(c: Connection, user_id: str, since: int, limit: int = 200):

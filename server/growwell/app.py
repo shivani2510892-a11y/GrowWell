@@ -26,7 +26,8 @@ from .live import Conn, Live
 log = logging.getLogger("growwell")
 LOOPBACK = {"127.0.0.1", "::1", "localhost", "testclient"}
 CSP = ("default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; "
-       "connect-src 'self' blob: ws: wss:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'")
+       # https: lets the setup page check that a phone trusts this hub's own secure address.
+       "connect-src 'self' blob: ws: wss: https:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'")
 
 
 class SetupBody(BaseModel):
