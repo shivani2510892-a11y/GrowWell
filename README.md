@@ -67,4 +67,16 @@ Built with FastAPI, SQLAlchemy, React, Vite, IndexedDB, a service worker, WebRTC
 
 ## AI disclosure
 
-This project was built with help from Claude, an AI assistant made by Anthropic.
+GrowWell was built with **Claude**, an AI assistant made by Anthropic, using Claude Code.
+
+**Shivani** came up with GrowWell: the problem, the idea of one connected device serving a whole community, the name and the tagline. Shivani also wrote the project brief, which set out the seven modules, what each one must do and which technologies to explore.
+
+**Claude**, working from that brief:
+
+- researched the options and chose the technical design, including WebRTC for phone-to-phone sharing
+- wrote the code for the hub, the student app and the teacher dashboard
+- wrote the starter lessons, quizzes and diagrams
+- wrote and ran the automated tests
+- wrote this README, the design notes and the demo script
+
+GrowWell doesn't use AI while it runs. Its study suggestions come from [fixed rules](docs/ARCHITECTURE.md#suggestions) that work offline.

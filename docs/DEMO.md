@@ -13,7 +13,7 @@
 | 1:25 | **Start the hub.** Watch the waiting items clear, then open **Class** | "No button pressed. The teacher sees who needs help, and with what." |
 | 1:50 | On Ravi's phone, open **Nearby** and get the large PDF from Asha. Show the green line on the map. | "This goes from phone to phone, not through the hub." |
 | 2:10 | **Stop the hub during the transfer.** It still finishes. | "The hub is gone, and they're still sharing. Every file is checked before it's kept." |
-| 2:35 | Start the hub. The transfer appears in **What happened**. | "We're in the [your division] division. We built this with Claude, an AI assistant, which [say how you used it]. One connection. An entire learning community." |
+| 2:35 | Start the hub. The transfer appears in **What happened**. | "We're in the [your division] division. I designed the idea and wrote the brief, and Claude, an AI assistant, wrote the code from it. One connection. An entire learning community." |
 
 The [hackathon rules](https://www.cosmohacks.com/rules.html) ask the video to state your division and show how you used AI, so keep that line in.
 
