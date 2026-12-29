@@ -42,8 +42,8 @@ async def serve(cfg: Config) -> None:
     print(f"\n  GrowWell {cfg.role} is running.\n")
     print(f"  Teacher, on this computer:  http://localhost:{cfg.http_port}")
     if cfg.role == "hub":
-        for ip in lan_ips():
-            print(f"  Students, on this network:  http://{ip}:{cfg.http_port}")
+        for n, ip in enumerate(lan_ips()):
+            print(f"  {'Students, on this network:' if n == 0 else 'If that does not open, try:'}  http://{ip}:{cfg.http_port}")
         print(f"  Once a phone is set up:     https://{cfg.hostname}.local:{cfg.https_port}")
     print("\n  Keep this window open. Press Ctrl+C to stop.\n", flush=True)
     await asyncio.gather(*(s.serve() for s in servers))

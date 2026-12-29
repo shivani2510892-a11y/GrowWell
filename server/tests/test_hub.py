@@ -206,6 +206,14 @@ def test_replacement_hub_accepts_a_students_history(make_hub):
     assert r.status_code == 409
 
 
+def test_phones_are_given_an_address_they_can_reach():
+    from growwell.tls import rank_ips
+    windows = {"127.0.0.1", "169.254.122.186", "169.254.206.107", "169.254.69.135", "192.168.1.8", "172.20.0.1"}
+    assert rank_ips(windows, "192.168.1.8") == ["192.168.1.8", "172.20.0.1"]
+    assert rank_ips(windows, None)[0] == "192.168.1.8"
+    assert rank_ips({"127.0.0.1", "169.254.1.2"}, None) == ["169.254.1.2"]
+
+
 # Teacher views --------------------------------------------------------------------
 
 def test_overview_finds_the_gap(hub):

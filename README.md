@@ -21,6 +21,8 @@ Then:
 2. Open **Connect** and scan the QR code with a phone on the same Wi-Fi.
 3. On the phone, join as a student, then follow **Use GrowWell without Wi-Fi** once to set it up for offline use.
 
+If a phone can't open the address, check that it's on the same Wi-Fi as the hub. On Windows, also check that the firewall allows Python on that network. Windows treats many Wi-Fi networks as public and blocks them unless you allow it.
+
 On Windows, the hub keeps its data in `%LOCALAPPDATA%\GrowWell`. On macOS and Linux it is in `growwell-data`, next to the start file.
 
 The Wi-Fi doesn't need internet, so any router works. Windows' own Mobile Hotspot may refuse to start without internet and accepts only a few devices, so use a router for a class.

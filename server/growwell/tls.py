@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import ipaddress
 import os
+import socket
 from pathlib import Path
 
 from cryptography import x509
@@ -22,10 +23,27 @@ PRIVATE = [ipaddress.ip_network(n) for n in
 
 
 def lan_ips() -> list[str]:
+    """This computer's local addresses, with the one phones can most likely reach first."""
     import ifaddr
-    found = {ip.ip for a in ifaddr.get_adapters() for ip in a.ips if ip.is_IPv4}
-    return sorted(ip for ip in found
-                  if not ip.startswith("127.") and any(ipaddress.ip_address(ip) in n for n in PRIVATE))
+    return rank_ips({ip.ip for a in ifaddr.get_adapters() for ip in a.ips if ip.is_IPv4}, _routed_ip())
+
+
+def rank_ips(found: set[str], routed: str | None) -> list[str]:
+    ips = [ip for ip in found if not ip.startswith("127.") and any(ipaddress.ip_address(ip) in n for n in PRIVATE)]
+    # Windows gives 169.254 addresses to adapters that aren't connected to anything. They
+    # matter only if there is nothing else, such as two computers joined by a cable.
+    real = [ip for ip in ips if not ip.startswith("169.254.")]
+    return sorted(real or ips, key=lambda ip: (ip != routed, not ip.startswith("192.168."), ipaddress.ip_address(ip)))
+
+
+def _routed_ip() -> str | None:
+    """The address used to reach other networks. Connecting a UDP socket sends nothing."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))
+            return s.getsockname()[0]
+        except OSError:  # No router. The order above is the best guess.
+            return None
 
 
 def _name(text: str) -> x509.Name:
