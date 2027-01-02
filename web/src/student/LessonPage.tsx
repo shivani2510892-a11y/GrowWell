@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm'
 import { getBlob } from '../lib/db'
 import { engine, useApp } from '../lib/engine'
 import type { Resource } from '../lib/types'
-import { Icon, Problem } from '../ui'
+import { Book, Icon, Problem } from '../ui'
 
 export function useFile(sha?: string, mime = 'application/octet-stream') {
   const [url, setUrl] = useState<string>()
@@ -64,7 +64,7 @@ export function LessonPage({ r, sha: latest }: { r: Resource; sha: string }) {
       <Problem>{error}</Problem>
       {url && <img src={url} alt={r.description || r.title} />}
       {body !== undefined && <LessonBody body={body} />}
-      {sheets.length > 0 && <ul className="list">{sheets.map((s) => <li key={s.id}><a className="what" href={`#/open/${s.id}`}><Icon name="pdf" /><span><b>{s.title}</b><small>{s.description}</small></span></a></li>)}</ul>}
+      {sheets.length > 0 && <ul className="list">{sheets.map((s) => <li key={s.id}><a className="what" href={`#/open/${s.id}`}><Book subject={s.subject} kind="pdf" /><span><b>{s.title}</b><small>{s.description}</small></span></a></li>)}</ul>}
       {r.kind === 'lesson' && body !== undefined && (
         <footer className="stack">
           {p?.completed ? <p className="saved"><Icon name="check" /> You finished this lesson</p> : <button className={quiz ? '' : 'primary'} onClick={() => void engine.finishLesson(r)}>I've finished this lesson</button>}

@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { engine, type State, useApp } from '../lib/engine'
 import { mastery, recommend, type Suggestion } from '../lib/recommend'
 import type { Resource } from '../lib/types'
-import { ago, Bar, Field, go, Icon, initials, plural, Problem, size, useBusy } from '../ui'
+import { ago, Bar, Book, Brand, Field, go, Icon, initials, plural, Problem, size, useBusy } from '../ui'
 import { LessonPage } from './LessonPage'
 import { QuizPage } from './QuizPage'
 import { Code, SignInAgain } from './Welcome'
@@ -16,7 +16,7 @@ export function StudentApp({ route }: { route: string[] }) {
   return (
     <div className="student">
       <header className="top">
-        <a href="#/" className="brand">GrowWell</a>
+        <Brand href="#/" />
         <Chain app={app} />
         <a href="#/me" className="face" aria-label={`${app.session!.name}: your page`}>{initials(app.session!.name)}</a>
       </header>
@@ -129,7 +129,7 @@ function Library() {
   const order = { lesson: 0, pdf: 1, quiz: 2, image: 3 }
   const saved = shown.filter((r) => app.held.has(r.id)).length
   const list = (rs: Resource[]) => <ul className="list">{[...rs].sort((a, b) => a.level - b.level || a.topic.localeCompare(b.topic) || order[a.kind] - order[b.kind] || a.title.localeCompare(b.title)).map((r) => <Row key={r.id} r={r} />)}</ul>
-  const others = subjects.map((s) => <section key={s}><h2>{s}</h2>{list(rest.filter((r) => r.subject === s))}</section>)
+  const others = subjects.map((s) => <section key={s}><header className="ruled"><h2>{s}</h2></header>{list(rest.filter((r) => r.subject === s))}</section>)
   return (
     <>
       <h1>Library</h1>
@@ -137,7 +137,7 @@ function Library() {
       <SaveAll />
       {app.classes.map((k) => {
         const theirs = shown.filter((r) => k.resource_ids.includes(r.id))
-        return <section key={k.id}><h2>{k.name}</h2>{k.teacher && <p className="muted">{k.teacher}</p>}{theirs.length ? list(theirs) : <p className="muted">No lessons here yet.</p>}</section>
+        return <section key={k.id}><header className="ruled"><h2>{k.name}</h2>{k.teacher && <small>{k.teacher}</small>}</header>{theirs.length ? list(theirs) : <p className="muted">No lessons here yet.</p>}</section>
       })}
       {!mine ? others : rest.length > 0 && <details><summary>More in the library ({rest.length})</summary><div className="stack">{others}</div></details>}
     </>
@@ -151,7 +151,7 @@ function Row({ r, note }: { r: Resource; note?: string }) {
   return (
     <li>
       <a className="what" href={`#/open/${r.id}`}>
-        <Icon name={r.kind} />
+        <Book subject={r.subject} kind={r.kind} />
         <span><b>{r.title}</b><small>{[status, note ?? r.description].filter(Boolean).join('. ')}</small></span>
       </a>
       {saved && !engine.missing(r).length ? <span className="saved"><Icon name="check" size={18} /> Saved</span> : <GetButton r={r} compact />}
@@ -197,7 +197,7 @@ function Nearby() {
           <section className="card peer" key={p.device_id}>
             <header><b className="face">{initials(p.user_name)}</b><div><h2>{p.user_name}</h2><small>{p.device_name}{on ? ', connected directly' : ''}</small></div></header>
             {get.length > 0 && <><h3>You can get</h3><ul className="list">{get.map((r) => (
-              <li key={r.id}><span className="what"><Icon name={r.kind} /><span><b>{r.title}</b>{app.failed.get(r.id) && <small className="problem" role="alert">{app.failed.get(r.id)}</small>}</span></span>
+              <li key={r.id}><span className="what"><Book subject={r.subject} kind={r.kind} /><span><b>{r.title}</b>{app.failed.get(r.id) && <small className="problem" role="alert">{app.failed.get(r.id)}</small>}</span></span>
                 {app.wanted.has(r.id) ? <span className="getting">{app.transfers.get(r.sha256) ? <Bar value={(100 * app.transfers.get(r.sha256)!.got) / r.size} label={r.title} /> : <small>Connecting…</small>}</span>
                   : <button onClick={() => void engine.download(r, p.device_id)}>Get <small>{size(r.size)}</small></button>}</li>))}</ul></>}
             {give.length > 0 && <Share peer={p} items={give} />}
@@ -211,7 +211,7 @@ function Nearby() {
 function Share({ peer, items }: { peer: State['peers'][number]; items: Resource[] }) {
   return (
     <details><summary>Share something with {peer.user_name.split(' ')[0]}</summary>
-      <ul className="list">{items.map((r) => <li key={r.id}><span className="what"><Icon name={r.kind} /><span><b>{r.title}</b></span></span>
+      <ul className="list">{items.map((r) => <li key={r.id}><span className="what"><Book subject={r.subject} kind={r.kind} /><span><b>{r.title}</b></span></span>
         <button onClick={(e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Connecting…'; engine.offer(peer, r).then(() => { b.textContent = 'Offered' }, (x: Error) => { b.disabled = false; b.textContent = 'Try again'; b.title = x.message }) }}>Offer</button></li>)}</ul>
     </details>
   )
@@ -245,13 +245,13 @@ function Me() {
         {app.rejected.length > 0 && <p className="problem">{plural(app.rejected.length, 'thing')} couldn't be accepted by the hub. Show this to your teacher.</p>}
       </section>
       <section><h2>Your classes</h2>
-        {app.classes.length ? <ul className="list">{app.classes.map((k) => <li key={k.id}><span className="what"><Icon name="people" /><span><b>{k.name}</b><small>{k.teacher}</small></span></span></li>)}</ul> : <p className="muted">You aren't in a class yet.</p>}
+        {app.classes.length ? <ul className="list">{app.classes.map((k) => <li key={k.id}><span className="what"><Book subject={k.subject} kind="people" /><span><b>{k.name}</b><small>{k.teacher}</small></span></span></li>)}</ul> : <p className="muted">You aren't in a class yet.</p>}
         <div className="row"><a className="button" href="#/join"><Icon name="plus" size={18} /> Join a class</a></div>
       </section>
       <section><h2>What you've done</h2>
         {!app.records.length && <p className="muted">Finished lessons and quizzes are listed here.</p>}
         <ul className="list history">{app.records.map((r) => (
-          <li key={r.id}><span className="what"><Icon name={r.type === 'attempt' ? 'quiz' : 'lesson'} /><span><b>{titles.get(r.resource_id)?.title ?? 'Removed lesson'}</b>
+          <li key={r.id}><span className="what"><Book subject={titles.get(r.resource_id)?.subject ?? ''} kind={r.type === 'attempt' ? 'quiz' : 'lesson'} /><span><b>{titles.get(r.resource_id)?.title ?? 'Removed lesson'}</b>
             <small>{r.type === 'attempt' ? `${r.payload.right} of ${r.payload.total} right` : 'Finished'}, {ago(r.created_at, engine.now())}</small></span></span>
             <small className={waiting.has(r.id) ? 'waiting' : 'saved'}>{waiting.has(r.id) ? 'On this device' : <><Icon name="check" size={16} /> Sent</>}</small></li>))}</ul>
       </section>

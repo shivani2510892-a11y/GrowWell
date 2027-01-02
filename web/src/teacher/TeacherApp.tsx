@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { call } from '../lib/api'
 import { engine, useApp } from '../lib/engine'
-import { Field, go, Icon, Problem, useBusy } from '../ui'
+import { Brand, Field, go, Icon, Problem, useBusy } from '../ui'
 import { api, type Me, onSignedOut, token, useData } from './api'
 import { Account } from './Account'
 import { ClassPage } from './ClassPage'
@@ -32,7 +32,7 @@ function Pages({ page, id, hub, offline, leave }: { page: string; id: string; hu
   return (
     <div className="teacher">
       <aside>
-        <a className="brand" href="#/teach">GrowWell</a>
+        <Brand href="#/teach" />
         <p className="hubname">{hub}<br /><a href="#/teach/account">{me.name}</a></p>
         <nav aria-label="Teacher">
           {tabs.map(([to, icon, label]) => (

@@ -58,6 +58,14 @@ export const Icon = ({ name, size: s = 22 }: { name: string; size?: number }) =>
   <svg className="icon" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
 )
 
+/** A small exercise book in the subject's colour, so a subject looks the same on every screen. */
+const COVERS: Record<string, number> = { maths: 0, math: 0, mathematics: 0, science: 1, health: 2, geography: 3, english: 4, history: 5 }
+export function Book({ subject, kind }: { subject: string; kind: string }) {
+  const s = subject.trim().toLowerCase(), cover = COVERS[s] ?? [...s].reduce((n, c) => n + c.codePointAt(0)!, 0) % 6
+  return <span className={`book cover-${cover}`} aria-hidden="true"><Icon name={kind} size={18} /></span>
+}
+export const Brand = ({ href }: { href: string }) => <a href={href} className="brand"><img src="/icon.svg" alt="" width="28" height="28" />GrowWell</a>
+
 export function Dialog({ title, onClose, children }: { title: string; onClose(): void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])

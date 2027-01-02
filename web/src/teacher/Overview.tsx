@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Dialog, Field, go, Icon, plural, Problem, useBusy } from '../ui'
+import { Book, Dialog, Field, go, Icon, plural, Problem, useBusy } from '../ui'
 import { api, type ContentList, type OverviewData, useData } from './api'
 
 export const spaced = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`
@@ -14,7 +14,7 @@ export function Overview() {
       {!data.classes.length && <section className="card"><h2>Make your first class</h2><p>Each class has a code. Students type it once, and then you see how they're doing. A student can be in several teachers' classes with one account.</p></section>}
       {data.classes.length > 0 && <ul className="classes">{data.classes.map((k) => (
         <li key={k.id}><a className="card" href={`#/teach/class/${k.id}`}>
-          <h2>{k.name}</h2>
+          <span className="what"><Book subject={k.subject} kind="people" /><h2>{k.name}</h2></span>
           <p>{plural(k.students, 'student')}, {plural(k.lessons, 'lesson')}</p>
           <p>{k.average === null ? <span className="muted">No quizzes taken yet</span> : <><b>{k.average}%</b> average. {k.struggling ? `${plural(k.struggling, 'student')} below 60%.` : 'Nobody below 60%.'}</>}</p>
           <p className="muted">Code <b className="code">{spaced(k.code)}</b></p>

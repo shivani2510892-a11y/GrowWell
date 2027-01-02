@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Dialog, Field, go, Icon, Problem, size, useBusy } from '../ui'
+import { Book, Dialog, Field, go, Icon, Problem, size, useBusy } from '../ui'
 import { api, type ContentList, useData } from './api'
 
 export function ContentPage() {
@@ -25,7 +25,7 @@ export function ContentPage() {
       {subjects.map((s) => (
         <section className="card" key={s}><h2>{s}</h2><ul className="list">
           {data.resources.filter((r) => r.subject === s).map((r) => (
-            <li key={r.id}><a className="what" href={`#/teach/edit/${r.id}`}><Icon name={r.kind} /><span><b>{r.title}</b><small>{r.topic}, level {r.level}, {size(r.size)}{r.owner ? `, by ${r.owner}` : ''}</small></span></a></li>))}
+            <li key={r.id}><a className="what" href={`#/teach/edit/${r.id}`}><Book subject={r.subject} kind={r.kind} /><span><b>{r.title}</b><small>{r.topic}, level {r.level}, {size(r.size)}{r.owner ? `, by ${r.owner}` : ''}</small></span></a></li>))}
         </ul></section>
       ))}
     </>
