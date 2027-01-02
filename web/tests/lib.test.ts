@@ -35,6 +35,10 @@ describe('recommendations', () => {
     expect(out.slice(0, 2)).toEqual([['halves', 'review'], ['adding', 'review']])
   })
   it('prefers what is already on the device', () => expect(suggest([], [], ['water'])[0]![0]).toBe('water'))
+  it("puts a student's own classes before the rest of the library", () => {
+    const out = recommend({ resources: lib, records: [], progress: new Map(), held: new Set(['halves']), now: 2000, mine: new Set(['water']) })
+    expect(out.map((s) => s.resource.id)).toEqual(['water', 'halves'])
+  })
   it('brings old topics back after a week', () => {
     expect(suggest([attempt('halves-quiz', 90)], [done('halves')], undefined, 8 * 86_400_000)).toContainEqual(['halves-quiz', 'refresh'])
   })

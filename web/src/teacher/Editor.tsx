@@ -2,27 +2,30 @@ import { useEffect, useState } from 'react'
 import { newId } from '../lib/ids'
 import type { Question, Quiz, Resource } from '../lib/types'
 import { ago, Field, go, Icon, Problem, useBusy } from '../ui'
-import { api, type ContentList, useData } from './api'
+import { api, type ContentList, type OverviewData, useData } from './api'
 
-type Full = Resource & { content: { body: string } | Quiz | null; versions: { sha256: string; version: number; title: string; at: number }[] }
+type Full = Resource & { can_edit: boolean; classes: string[]; content: { body: string } | Quiz | null; versions: { sha256: string; version: number; title: string; at: number }[] }
 type Draft = Pick<Resource, 'kind' | 'title' | 'subject' | 'topic' | 'level' | 'description' | 'requires' | 'attachments' | 'lesson_id'>
 const blank: Draft = { kind: 'lesson', title: '', subject: '', topic: '', level: 1, description: '', requires: [], attachments: [], lesson_id: null }
 const newQuestion = (): Question => ({ id: newId().slice(0, 8), type: 'single', prompt: '', options: ['', ''], answer: 0, explain: '' })
 
 export function Editor({ id }: { id: string }) {
   const isNew = id.startsWith('new-')
-  const { data: all } = useData<ContentList>('content')
+  const { data: all } = useData<ContentList>('content'), { data: mine } = useData<OverviewData>('overview')
+  const [rooms, setRooms] = useState<string[]>([])
   const [d, setD] = useState<Draft>({ ...blank, kind: id === 'new-quiz' ? 'quiz' : 'lesson' })
   const [body, setBody] = useState(''), [questions, setQuestions] = useState<Question[]>([newQuestion()])
   const [loaded, setLoaded] = useState<Full>(), { busy, error, run, setError } = useBusy()
   useEffect(() => {
     if (isNew) return
     api<Full>(`content/${id}`).then((r) => {
-      setLoaded(r); setD(r)
+      setLoaded(r); setD(r); setRooms(r.classes)
       if (r.kind === 'lesson') setBody((r.content as { body: string }).body)
       if (r.kind === 'quiz') setQuestions((r.content as Quiz).questions)
     }, (e: Error) => setError(e.message))
   }, [id])
+  const only = mine?.classes.length === 1 ? mine.classes[0]!.id : ''
+  useEffect(() => { if (isNew && only) setRooms([only]) }, [isNew, only]) // With a single class, a new lesson is almost always for it.
   if (!isNew && !loaded) return error ? <Problem>{error}</Problem> : <p>Loading…</p>
 
   const set = (p: Partial<Draft>) => setD({ ...d, ...p })
@@ -33,16 +36,19 @@ export function Editor({ id }: { id: string }) {
     const { kind, title, subject, topic, level, description, requires, attachments, lesson_id } = d
     await api('content', {
       id: loaded?.id, base_version: loaded?.version, kind, title, subject, topic, level, description, requires, attachments, lesson_id,
-      content: kind === 'lesson' ? { body } : kind === 'quiz' ? { questions } : null,
+      content: kind === 'lesson' ? { body } : kind === 'quiz' ? { questions } : null, classes: rooms,
     })
     go('teach/content')
   })
+  const locked = !!loaded && !loaded.can_edit
   const what = { lesson: 'lesson', quiz: 'quiz', pdf: 'file', image: 'picture' }[d.kind]
 
   return (
     <form className="editor" onSubmit={(e) => { e.preventDefault(); void publish() }}>
       <a className="back" href="#/teach/content"><Icon name="back" size={18} /> Lessons</a>
-      <h1>{isNew ? `New ${what}` : `Edit ${what}`}</h1>
+      <h1>{isNew ? `New ${what}` : locked ? d.title : `Edit ${what}`}</h1>
+      {locked && <p className="card">You can use this in your classes, but only the teacher who made it, or the lead teacher, can change it. Choose it on your class's page.</p>}
+      <fieldset className="editor" disabled={locked}>
       <section className="card">
         <Field label="Title"><input value={d.title} onChange={(e) => set({ title: e.target.value })} required maxLength={200} /></Field>
         <div className="pair">
@@ -76,12 +82,17 @@ export function Editor({ id }: { id: string }) {
         {questions.map((q, i) => <QuestionCard key={q.id} q={q} n={i + 1} set={(x) => setQuestions(questions.map((y) => (y.id === q.id ? x : y)))} remove={questions.length > 1 ? () => setQuestions(questions.filter((y) => y.id !== q.id)) : undefined} />)}
         <button type="button" onClick={() => setQuestions([...questions, newQuestion()])}><Icon name="plus" size={18} /> Add a question</button>
       </>}
+      {!locked && !!mine?.classes.length && !(d.kind === 'quiz' && d.lesson_id) && (
+        <section className="card"><h2>Classes that get this</h2>
+          {mine.classes.map((k) => <label className="choice" key={k.id}><input type="checkbox" checked={rooms.includes(k.id)} onChange={() => setRooms(toggle(rooms, k.id))} />{k.name}</label>)}
+        </section>)}
+      </fieldset>
       {loaded && loaded.versions.length > 1 && <details className="card"><summary>Earlier versions</summary><ul>{loaded.versions.map((v) => <li key={v.sha256}>Version {v.version}, “{v.title}”{v.at > 1 && `, ${ago(v.at)}`}{v.sha256 === loaded.sha256 && ' (current)'}</li>)}</ul></details>}
       <Problem>{error}</Problem>
-      <div className="row">
+      {!locked && <div className="row">
         <button className="primary" disabled={busy}>{loaded ? 'Publish changes' : 'Publish'}</button>
         {loaded && <button type="button" className="danger" disabled={busy} onClick={() => { if (confirm(`Remove “${d.title}”? It will also be removed from students' devices. Their results are kept.`)) void run(async () => { await api(`content/${id}`, undefined, 'DELETE'); go('teach/content') }) }}>Remove</button>}
-      </div>
+      </div>}
     </form>
   )
 }

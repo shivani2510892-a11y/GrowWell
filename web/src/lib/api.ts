@@ -26,5 +26,5 @@ export async function call<T>(path: string, opts: { method?: string; token?: str
   }
   return data as T
 }
-export interface Ping { hub_id: string; name: string; role: string; now: number; ready: boolean; can_set_up: boolean; upstream: boolean; secure_url: string | null }
+export interface Ping { hub_id: string; name: string; role: string; now: number; ready: boolean; claim?: boolean; can_set_up: boolean; upstream: boolean; secure_url: string | null }
 export const ping = () => call<Ping>('/api/ping', { timeout: 4000 })

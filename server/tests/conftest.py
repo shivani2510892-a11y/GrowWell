@@ -19,12 +19,32 @@ class Hub:
     def __init__(self, client: TestClient, app):
         self.http, self.app = client, app
         self.teacher = {"Authorization": "Bearer " + client.post(
-            "/api/setup", json={"hub_name": "Test hub", "passcode": "marigold", "starter_lessons": False}).json()["token"]}
+            "/api/setup", json={"hub_name": "Test hub", "teacher_name": "Ms Rao", "passcode": "marigold", "starter_lessons": False}).json()["token"]}
 
-    def publish(self, kind="quiz", content=None, **extra):
+    def sign_in(self, name, passcode):
+        r = self.http.post("/api/teacher/login", json={"name": name, "passcode": passcode})
+        assert r.status_code == 200, r.text
+        return {"Authorization": "Bearer " + r.json()["token"]}
+
+    def add_teacher(self, name):
+        made = self.http.post("/api/teacher/teachers", json={"name": name}, headers=self.teacher).json()
+        return self.sign_in(name, made["passcode"])
+
+    def add_class(self, name, teacher=None, lessons=(), subject=""):
+        who = teacher or self.teacher
+        room = self.http.post("/api/teacher/classes", json={"name": name, "subject": subject}, headers=who).json()
+        if lessons:
+            r = self.http.patch(f"/api/teacher/classes/{room['id']}", json={"resource_ids": [x["id"] for x in lessons]}, headers=who)
+            assert r.status_code == 200, r.text
+        return room
+
+    def view(self, path, teacher=None):
+        return self.http.get(f"/api/teacher/{path}", headers=teacher or self.teacher)
+
+    def publish(self, kind="quiz", content=None, teacher=None, **extra):
         body = {"kind": kind, "title": "Halves", "subject": "Maths", "topic": "Fractions",
                 "content": content or (QUIZ if kind == "quiz" else {"body": "# Halves"}), **extra}
-        r = self.http.post("/api/teacher/content", json=body, headers=self.teacher)
+        r = self.http.post("/api/teacher/content", json=body, headers=teacher or self.teacher)
         assert r.status_code == 200, r.text
         return r.json()
 
@@ -44,6 +64,9 @@ class Student:
         r = self.hub.http.post("/api/sync/push", json={"items": list(items)}, headers=self.headers)
         assert r.status_code == 200, r.text
         return r.json()["results"]
+
+    def enter(self, code):
+        return self.hub.http.post("/api/classes/join", json={"code": code}, headers=self.headers)
 
     def pull(self, since=0):
         return self.hub.http.get("/api/sync/pull", params={"since": since}, headers=self.headers).json()

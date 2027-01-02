@@ -9,11 +9,12 @@ from __future__ import annotations
 import threading
 import time
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any, Iterator
 
 from sqlalchemy import (
     BigInteger, Boolean, Column, Float, ForeignKey, Index, Integer, JSON, LargeBinary,
-    MetaData, String, Table, Text, create_engine, event, insert, select, update,
+    MetaData, String, Table, Text, create_engine, event, insert, inspect, select, text, update,
 )
 from sqlalchemy.engine import Connection
 
@@ -46,9 +47,48 @@ devices = Table(
     Column("have", JSON, default=list),
 )
 
+# The teacher who set up this hub is its lead. Which one that is stays in `meta` and never
+# syncs, so a linked hub can't appoint a lead here.
+teachers = Table(
+    "teachers", md,
+    Column("id", String, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("name_key", String, nullable=False, index=True),
+    Column("secret_hash", String, nullable=False),
+    Column("active", Boolean, nullable=False),
+    Column("hub_id", String, nullable=False),
+    Column("updated_at", BigInteger, nullable=False),
+    Column("seq", BigInteger, nullable=False, index=True),
+)
+
+classes = Table(
+    "classes", md,
+    Column("id", String, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("subject", String, nullable=False, default=""),
+    Column("teacher_id", String, nullable=False, index=True),
+    Column("code", String, nullable=False, index=True),
+    Column("resource_ids", JSON, nullable=False),  # what the teacher picked; see classes.covered
+    Column("deleted", Boolean, nullable=False, default=False),
+    Column("hub_id", String, nullable=False),
+    Column("updated_at", BigInteger, nullable=False),
+    Column("seq", BigInteger, nullable=False, index=True),
+)
+
+# A student who leaves keeps a row with active=False, so that leaving syncs too.
+enrolments = Table(
+    "enrolments", md,
+    Column("class_id", String, primary_key=True),
+    Column("user_id", String, primary_key=True, index=True),
+    Column("active", Boolean, nullable=False),
+    Column("updated_at", BigInteger, nullable=False),
+    Column("seq", BigInteger, nullable=False, index=True),
+)
+
 teacher_sessions = Table(
     "teacher_sessions", md,
     Column("token_hash", String, primary_key=True),
+    Column("teacher_id", String),  # empty on sign-ins from before teachers had accounts
     Column("created_at", BigInteger, nullable=False),
 )
 
@@ -70,6 +110,7 @@ resources = Table(
     Column("lesson_id", String),                  # the lesson a quiz belongs to
     Column("deleted", Boolean, nullable=False, default=False),
     Column("hub_id", String, nullable=False),
+    Column("owner_id", String),                   # the teacher who made it; empty for starter lessons
     Column("updated_at", BigInteger, nullable=False),
     Column("seq", BigInteger, nullable=False, index=True),
 )
@@ -164,9 +205,30 @@ class Database:
                 cur.execute("PRAGMA foreign_keys=ON")
                 cur.close()
         md.create_all(self.engine)
+        self._add_new_columns()
         with self.write() as c:
             if c.execute(select(counter.c.value)).first() is None:
                 c.execute(insert(counter).values(id=1, value=0))
+
+    def _back_up(self) -> None:
+        """Keep a copy of a hub's database as it was before its first start on a new version."""
+        copy = Path(self.engine.url.database).with_name("growwell-before-update.db")
+        if not copy.exists():
+            with self.engine.connect().execution_options(isolation_level="AUTOCOMMIT") as c:
+                c.execute(text("VACUUM INTO :copy"), {"copy": str(copy)})
+
+    def _add_new_columns(self) -> None:
+        """Bring a database made by an earlier version up to date, keeping everything in it."""
+        look = inspect(self.engine)
+        for table in (teacher_sessions, resources):
+            have = {c["name"] for c in look.get_columns(table.name)}
+            if self.is_sqlite and self.engine.url.database and not have >= set(table.c.keys()):
+                self._back_up()
+            for column in table.c:
+                if column.name not in have:
+                    kind = column.type.compile(self.engine.dialect)
+                    with self.engine.begin() as c:
+                        c.execute(text(f"ALTER TABLE {table.name} ADD COLUMN {column.name} {kind}"))
 
     @contextmanager
     def read(self) -> Iterator[Connection]:

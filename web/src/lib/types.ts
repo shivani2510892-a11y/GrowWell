@@ -34,4 +34,6 @@ export interface OutboxItem {
 export interface PushResult {
   key: string; status: 'accepted' | 'duplicate' | 'merged' | 'rejected'; reason?: string; record?: LearningRecord; progress?: Progress
 }
+/** A class this student is in. `resource_ids` is every lesson, quiz and file it covers. */
+export interface ClassInfo { id: string; name: string; subject: string; teacher: string; resource_ids: string[] }
 export interface Held { id: string; sha: string; version: number; at: number }

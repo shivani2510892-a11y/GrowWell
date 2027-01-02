@@ -6,7 +6,7 @@ import * as store from './db'
 import { db, kv } from './db'
 import { checksum, lockPin, newId, pinMatches } from './ids'
 import { Peers } from './peers'
-import type { Answer, Held, LearningRecord, Marked, OutboxItem, Progress, PushResult, Resource, Session } from './types'
+import type { Answer, ClassInfo, Held, LearningRecord, Marked, OutboxItem, Progress, PushResult, Resource, Session } from './types'
 
 const PING_EVERY = 10_000
 const BATCH = 25
@@ -23,6 +23,7 @@ export interface State {
   live: boolean
   session: Session | null
   sessions: Session[]
+  classes: ClassInfo[]
   resources: Resource[]
   held: Map<string, Held>
   records: LearningRecord[]
@@ -42,7 +43,7 @@ export interface State {
 
 class Engine {
   state: State = {
-    ready: false, hub: 'checking', info: null, live: false, session: null, sessions: [], resources: [], held: new Map(), records: [],
+    ready: false, hub: 'checking', info: null, live: false, session: null, sessions: [], classes: [], resources: [], held: new Map(), records: [],
     progress: new Map(), pending: [], rejected: [], syncing: false, lastSync: null, peers: [], linked: new Set(), transfers: new Map(),
     wanted: new Set(), failed: new Map(), offers: [],
   }
@@ -100,11 +101,12 @@ class Engine {
     const activeId = await kv.get<string>('active')
     const [sessions, resources, held] = await Promise.all([d.getAll('sessions'), d.getAll('resources'), d.getAll('held')])
     const session = sessions.find((s) => s.id === activeId) ?? null
+    const classes = (session && (await kv.get<ClassInfo[]>(`classes:${session.id}`))) ?? []
     const [records, progress, outbox] = session ? await Promise.all([
       d.getAllFromIndex('records', 'user', session.id), d.getAllFromIndex('progress', 'user', session.id), d.getAllFromIndex('outbox', 'user', session.id),
     ]) : [[], [], []]
     this.set({
-      sessions, session, resources: resources.filter((r) => !r.deleted), held: new Map(held.map((h) => [h.id, h])),
+      sessions, session, classes, resources: resources.filter((r) => !r.deleted), held: new Map(held.map((h) => [h.id, h])),
       records: records.sort((a, b) => b.created_at - a.created_at), progress: new Map(progress.map((p) => [p.resource_id, p])),
       pending: outbox.filter((o) => o.state === 'queued'), rejected: outbox.filter((o) => o.state === 'rejected'),
     })
@@ -141,7 +143,7 @@ class Engine {
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/live`)
     this.ws = ws
     ws.onopen = () => {
-      ws.send(JSON.stringify({ token: session.token }))
+      ws.send(JSON.stringify({ token: session.token, deltas: true }))
       this.lastState = ''
       this.set({ live: true })
       this.tellHub()
@@ -151,6 +153,13 @@ class Engine {
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data as string)
       if (m.t === 'peers') { this.hubPeers = m.peers; this.peersChanged() }
+      else if (m.t === 'peer_changes') {
+        const list = new Map(this.hubPeers.map((p) => [p.device_id, p]))
+        for (const id of m.gone as string[]) list.delete(id)
+        for (const p of m.set as Peer[]) list.set(p.device_id, p)
+        this.hubPeers = [...list.values()]
+        this.peersChanged()
+      }
       else if (m.t === 'signal') void this.peers.signal(m.from, m.name, m.ip, m.data)
       else if (m.t === 'gone') this.peers.drop(m.device_id)
       else if (m.t === 'content') void this.sync()
@@ -218,21 +227,34 @@ class Engine {
   private async pull(s: Session) {
     for (let more = true; more;) {
       const since = (await kv.get<number>(`cursor:${s.id}`)) ?? 0
-      const r = await call<{ changes: store.Page; cursor: number; more: boolean }>(`/api/sync/pull?since=${since}`, { token: s.token })
+      const r = await call<{ changes: store.Page; cursor: number; more: boolean; classes?: ClassInfo[] }>(`/api/sync/pull?since=${since}`, { token: s.token })
       await store.applyPage(s.id, r.changes, r.cursor)
+      if (r.classes) await kv.set(`classes:${s.id}`, r.classes) // A hub that hasn't been updated sends none.
       more = r.more
     }
   }
 
   // Students ----------------------------------------------------------------------
 
-  async join(name: string, pin: string, isNew: boolean, returning?: Session) {
+  async join(name: string, pin: string, isNew: boolean, code = '', returning?: Session) {
     const r = await call<{ token: string; user: { id: string; name: string }; hub_id: string }>('/api/join', {
-      body: { name, pin, new: isNew, device_id: this.device, device_name: deviceName(), user_id: returning?.id },
+      body: { name, pin, new: isNew, device_id: this.device, device_name: deviceName(), user_id: returning?.id, class_code: code },
     })
     await (await db()).put('sessions', { id: r.user.id, name: r.user.name, token: r.token, hubId: r.hub_id, pin: lockPin(pin), needsSignIn: false })
     await this.activate(r.user.id)
     void navigator.storage?.persist?.().catch(() => {}) // Asks the browser not to clear lessons when space runs low.
+  }
+  /** Adds this student to a class. Returns its name. */
+  async joinClass(code: string) {
+    const s = this.state.session!
+    const r = await call<{ name: string; classes: ClassInfo[] }>('/api/classes/join', { token: s.token, body: { code } })
+    await kv.set(`classes:${s.id}`, r.classes)
+    await this.changed()
+    return r.name
+  }
+  /** Everything this student's classes cover, or null if they aren't in one and the whole library is theirs. */
+  mine(): Set<string> | null {
+    return this.state.classes.length ? new Set(this.state.classes.flatMap((k) => k.resource_ids)) : null
   }
   async switchTo(s: Session, pin: string) {
     if (!pinMatches(pin, s.pin)) throw new Error("That PIN doesn't match.")

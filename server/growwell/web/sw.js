@@ -1,6 +1,6 @@
 // Keeps the app itself on the device. Lessons live in IndexedDB, not here.
-const CACHE = 'growwell-2f29bd3898f3'
-const FILES = ["/assets/PdfPage-C0iaD8mj.js","/assets/atkinson-hyperlegible-next-extra-wght-normal-B7--D2re.woff2","/assets/atkinson-hyperlegible-next-latin-wght-normal-C_xdwKcO.woff2","/assets/baloo-2-devanagari-wght-normal-uUtaqOn1.woff2","/assets/baloo-2-extra-wght-normal-Ddok7sTR.woff2","/assets/baloo-2-latin-wght-normal-BLAU-FGs.woff2","/assets/baloo-2-vietnamese-wght-normal-DrJaXoM1.woff2","/assets/index-Cvw_WIIv.css","/assets/index-ZUsiLw8t.js","/assets/pdf.worker.min-B5Yc7dP4.mjs","/icon-192.png","/icon-512.png","/icon.svg","/","/manifest.webmanifest"]
+const CACHE = 'growwell-41e1fb82d9cc'
+const FILES = ["/assets/PdfPage-7knsn21h.js","/assets/atkinson-hyperlegible-next-extra-wght-normal-B7--D2re.woff2","/assets/atkinson-hyperlegible-next-latin-wght-normal-C_xdwKcO.woff2","/assets/baloo-2-devanagari-wght-normal-uUtaqOn1.woff2","/assets/baloo-2-extra-wght-normal-Ddok7sTR.woff2","/assets/baloo-2-latin-wght-normal-BLAU-FGs.woff2","/assets/baloo-2-vietnamese-wght-normal-DrJaXoM1.woff2","/assets/index-7Yc2oW1P.css","/assets/index-BMx05d6R.js","/assets/pdf.worker.min-B5Yc7dP4.mjs","/icon-192.png","/icon-512.png","/icon.svg","/","/manifest.webmanifest"]
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))))

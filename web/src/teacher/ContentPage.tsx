@@ -10,6 +10,7 @@ export function ContentPage() {
   return (
     <>
       <h1>Lessons</h1>
+      <p className="muted">Every teacher here can use these in their classes. Only the teacher who made one, or the lead teacher, can change it.</p>
       <div className="row">
         <a className="button primary" href="#/teach/edit/new-lesson"><Icon name="plus" size={18} /> New lesson</a>
         <a className="button" href="#/teach/edit/new-quiz"><Icon name="plus" size={18} /> New quiz</a>
@@ -24,7 +25,7 @@ export function ContentPage() {
       {subjects.map((s) => (
         <section className="card" key={s}><h2>{s}</h2><ul className="list">
           {data.resources.filter((r) => r.subject === s).map((r) => (
-            <li key={r.id}><a className="what" href={`#/teach/edit/${r.id}`}><Icon name={r.kind} /><span><b>{r.title}</b><small>{r.topic}, level {r.level}, version {r.version}, {size(r.size)}</small></span></a></li>))}
+            <li key={r.id}><a className="what" href={`#/teach/edit/${r.id}`}><Icon name={r.kind} /><span><b>{r.title}</b><small>{r.topic}, level {r.level}, {size(r.size)}{r.owner ? `, by ${r.owner}` : ''}</small></span></a></li>))}
         </ul></section>
       ))}
     </>
@@ -45,6 +46,7 @@ function Add({ kind, subjects, close, done }: { kind: 'file' | 'link'; subjects:
         <Field label="Title"><input name="title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} /></Field>
         <div className="pair"><Field label="Subject"><input name="subject" list="subjects" required maxLength={60} /></Field><Field label="Topic"><input name="topic" required maxLength={60} /></Field></div>
         <datalist id="subjects">{subjects.map((s) => <option key={s} value={s} />)}</datalist>
+        <p className="muted">To give it to a class, tick it on that class's page afterwards.</p>
         <Problem>{error}</Problem>
         <div className="row"><button type="button" onClick={close}>Cancel</button><button className="primary" disabled={busy}>{busy ? 'Adding…' : 'Add'}</button></div>
       </form>

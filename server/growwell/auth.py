@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import secrets
 import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 
 
 def new_token() -> str:
@@ -15,15 +17,24 @@ def token_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+# Each of these takes 16 MB, which the thread then holds on to. A few threads of their own
+# keep a school that signs in together from filling an old laptop's memory.
+_workers = ThreadPoolExecutor(min(4, os.cpu_count() or 2), "scrypt")
+
+
+def _scrypt(secret: str, salt: bytes) -> str:
+    return _workers.submit(hashlib.scrypt, secret.encode(), salt=salt, n=2**14, r=8, p=1).result().hex()
+
+
 def hash_secret(secret: str) -> str:
     salt = secrets.token_bytes(16)
-    return salt.hex() + ":" + hashlib.scrypt(secret.encode(), salt=salt, n=2**14, r=8, p=1).hex()
+    return salt.hex() + ":" + _scrypt(secret, salt)
 
 
 def check_secret(secret: str, stored: str) -> bool:
     try:
         salt, digest = stored.split(":")
-        got = hashlib.scrypt(secret.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1).hex()
+        got = _scrypt(secret, bytes.fromhex(salt))
     except ValueError:
         return False
     return hmac.compare_digest(got, digest)

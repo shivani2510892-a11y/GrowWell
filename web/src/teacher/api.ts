@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, call } from '../lib/api'
 import type { Kind, Resource } from '../lib/types'
 
@@ -35,7 +35,9 @@ export function useData<T>(path: string) {
   const [data, setData] = useState<T>(), [error, setError] = useState('')
   const load = useCallback(() => { api<T>(path).then((d) => { setData(d); setError('') }, (e: Error) => setError(e.message)) }, [path])
   useEffect(load, [load])
-  useLive(useCallback((m) => { if (m.t === 'changed') load() }, [load]))
+  const waiting = useRef(false)
+  // While a whole school syncs, changes arrive several times a second. Once a second is enough.
+  useLive(useCallback((m) => { if (m.t === 'changed' && !waiting.current) { waiting.current = true; setTimeout(() => { waiting.current = false; load() }, 1000) } }, [load]))
   return { data, error, load }
 }
 
@@ -47,12 +49,19 @@ export interface Network {
   hub: { id: string; name: string; role: string }; upstream: UpstreamStatus; other_hubs: { id: string; name: string; url: string }[]
   devices: Device[]; links: [string, string][]; flows: Flow[]; events: NetEvent[]; resources: { id: string; title: string; kind: Kind; sha256: string; size: number; topic: string }[]
 }
+export interface Me { id: string; name: string; lead: boolean }
 export interface Student { id: string; name: string; from_other_hub: boolean; lessons_done: number; attempts: number; average: number | null; last_sync: number | null; pending: number }
 export interface OverviewData {
+  classes: { id: string; name: string; subject: string; code: string; students: number; lessons: number; average: number | null; struggling: number }[]
+  students: { id: string; name: string; classes: string[] }[]
+}
+export interface ClassData {
+  id: string; name: string; subject: string; code: string; resource_ids: string[]
   lesson_total: number; students: Student[]
   topics: { subject: string; topic: string; average: number; students: number; struggling: string[] }[]
   questions: { quiz: string; quiz_id: string; topic: string; prompt: string; right: number; total: number }[]
 }
 export interface LinkJob { id: string; url: string; status: 'waiting' | 'done' | 'failed'; detail: string; fields: { title: string } }
-export interface ContentList { resources: Resource[]; links: LinkJob[] }
-export interface ConnectInfo { hostname: string; ips: string[]; http_port: number; https_port: number; discovery: boolean; community_key: string; upstream: UpstreamStatus; other_hubs: Network['other_hubs'] }
+export type Owned = Resource & { owner: string | null; can_edit: boolean }
+export interface ContentList { resources: Owned[]; links: LinkJob[] }
+export interface ConnectInfo { hostname: string; ips: string[]; http_port: number; https_port: number; discovery: boolean; community_key: string | null; upstream: UpstreamStatus; other_hubs: Network['other_hubs'] }

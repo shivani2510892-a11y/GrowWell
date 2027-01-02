@@ -1,43 +1,46 @@
-import { PASS } from '../lib/recommend'
-import { ago, Bar, plural, Problem } from '../ui'
-import { type OverviewData, useData } from './api'
+import { useState } from 'react'
+import { Dialog, Field, go, Icon, plural, Problem, useBusy } from '../ui'
+import { api, type ContentList, type OverviewData, useData } from './api'
+
+export const spaced = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`
 
 export function Overview() {
-  const { data, error } = useData<OverviewData>('overview')
+  const { data, error } = useData<OverviewData>('overview'), [adding, setAdding] = useState(false), [find, setFind] = useState('')
   if (!data) return error ? <Problem>{error}</Problem> : <p>Loading…</p>
-  const names = new Map(data.students.map((s) => [s.id, s.name]))
-  if (!data.students.length) return <><h1>Class</h1><section className="card"><h2>No students yet</h2><p>Show your class how to join from the Connect page. Their work appears here as soon as it reaches the hub.</p><a className="button primary" href="#/teach/connect">Connect students</a></section></>
+  const wanted = find.trim().toLowerCase(), found = wanted ? data.students.filter((s) => s.name.toLowerCase().includes(wanted)) : []
   return (
     <>
-      <h1>Class</h1>
-      <section className="card">
-        <h2>Where the class needs help</h2>
-        {!data.topics.length && <p className="muted">Topics appear here once students have taken a quiz.</p>}
-        <ul className="gaps">
-          {data.topics.map((t) => (
-            <li key={t.subject + t.topic} title={`${t.topic}: ${t.average}% average from ${plural(t.students, 'student')}`}>
-              <span><b>{t.topic}</b><small>{t.subject}</small></span>
-              <Bar value={t.average} label={`${t.topic} average`} /><b className="value">{t.average}%</b>
-              <small>{t.struggling.length ? <><b>Needs support:</b> {t.struggling.map((id, i) => <span key={id}>{i > 0 && ', '}<a href={`#/teach/student/${id}`}>{names.get(id) ?? 'Student'}</a></span>)}</> : `Everyone scored ${PASS}% or more`}</small>
-            </li>
-          ))}
-        </ul>
-        {data.topics.length > 0 && <p className="muted">Average of each student's latest score.</p>}
-      </section>
-      {data.questions.length > 0 && (
-        <section className="card"><h2>Hardest questions</h2>
-          <table><thead><tr><th>Question</th><th>Quiz</th><th className="num">Got it right</th></tr></thead>
-            <tbody>{data.questions.map((q) => <tr key={q.quiz_id + q.prompt}><td>{q.prompt}</td><td><a href={`#/teach/edit/${q.quiz_id}`}>{q.quiz}</a></td><td className="num">{q.right} of {q.total}</td></tr>)}</tbody></table>
-        </section>
-      )}
-      <section className="card"><h2>{plural(data.students.length, 'student')}</h2>
-        <div className="scroll"><table>
-          <thead><tr><th>Name</th><th className="num">Lessons</th><th className="num">Quizzes taken</th><th className="num">Average</th><th>Last sync</th></tr></thead>
-          <tbody>{data.students.map((s) => (
-            <tr key={s.id}><td><a href={`#/teach/student/${s.id}`}>{s.name}</a>{s.from_other_hub && <small> from another hub</small>}</td><td className="num">{s.lessons_done} of {data.lesson_total}</td><td className="num">{s.attempts}</td>
-              <td className="num">{s.average === null ? '–' : `${s.average}%`}</td><td>{ago(s.last_sync)}{s.pending > 0 && <small className="waiting"> {s.pending} still on their device</small>}</td></tr>))}</tbody>
-        </table></div>
-      </section>
+      <h1>Your classes</h1>
+      {!data.classes.length && <section className="card"><h2>Make your first class</h2><p>Each class has a code. Students type it once, and then you see how they're doing. A student can be in several teachers' classes with one account.</p></section>}
+      {data.classes.length > 0 && <ul className="classes">{data.classes.map((k) => (
+        <li key={k.id}><a className="card" href={`#/teach/class/${k.id}`}>
+          <h2>{k.name}</h2>
+          <p>{plural(k.students, 'student')}, {plural(k.lessons, 'lesson')}</p>
+          <p>{k.average === null ? <span className="muted">No quizzes taken yet</span> : <><b>{k.average}%</b> average. {k.struggling ? `${plural(k.struggling, 'student')} below 60%.` : 'Nobody below 60%.'}</>}</p>
+          <p className="muted">Code <b className="code">{spaced(k.code)}</b></p>
+        </a></li>))}</ul>}
+      <div className="row"><button className="primary" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> New class</button></div>
+      {adding && <NewClass close={() => setAdding(false)} />}
+      {data.students.length > 0 && <section className="card"><h2>{plural(data.students.length, 'student')} across your classes</h2>
+        <Field label="Find a student"><input type="search" value={find} onChange={(e) => setFind(e.target.value)} /></Field>
+        {wanted && !found.length && <p className="muted">Nobody in your classes has that name.</p>}
+        {found.length > 0 && <ul className="list">{found.slice(0, 20).map((s) => <li key={s.id}><a className="what" href={`#/teach/student/${s.id}`}><span><b>{s.name}</b><small>{s.classes.join(', ')}</small></span></a></li>)}</ul>}
+      </section>}
     </>
+  )
+}
+
+function NewClass({ close }: { close(): void }) {
+  const { data } = useData<ContentList>('content'), { busy, error, run } = useBusy(), [name, setName] = useState(''), [subject, setSubject] = useState('')
+  return (
+    <Dialog title="New class" onClose={close}>
+      <form onSubmit={(e) => { e.preventDefault(); void run(async () => { const made = await api<{ id: string }>('classes', { name, subject }); go(`teach/class/${made.id}`) }) }}>
+        <Field label="Class name" hint="Such as Maths 9A. Students see this."><input value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} /></Field>
+        <Field label="Subject" hint="The class starts with every lesson on this subject. You can change that."><input value={subject} onChange={(e) => setSubject(e.target.value)} list="class-subjects" maxLength={60} /></Field>
+        <datalist id="class-subjects">{[...new Set(data?.resources.map((r) => r.subject))].map((s) => <option key={s} value={s} />)}</datalist>
+        <Problem>{error}</Problem>
+        <div className="row"><button type="button" onClick={close}>Cancel</button><button className="primary" disabled={busy || !name.trim()}>Make class</button></div>
+      </form>
+    </Dialog>
   )
 }

@@ -5,6 +5,7 @@ Rules, in one place:
                                     Sending one twice changes nothing.
   progress                          percent keeps the highest value, completed stays true,
                                     reading position follows the latest device clock.
+  teachers, classes, class lists    the latest change wins.
   resources                         only teachers write them. See content.rank.
 """
 from __future__ import annotations
@@ -12,7 +13,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from sqlalchemy import insert, select, update
+from sqlalchemy import and_, insert, select, update
 from sqlalchemy.engine import Connection
 
 from . import grading
@@ -144,6 +145,21 @@ def merge_user(c: Connection, row: dict) -> bool:
         c.execute(update(users).where(users.c.id == row["id"]).values(**keep, seq=next_seq(c)))
         return True
     return False
+
+
+def merge_latest(c: Connection, table, incoming: dict) -> bool:
+    """Teachers, classes and class lists: the latest change wins, with a fixed tie-break."""
+    row = {col.name: incoming[col.name] for col in table.c if col.name != "seq"}
+    same = and_(*(col == row[col.name] for col in table.primary_key))
+    old = c.execute(select(table).where(same)).mappings().first()
+    if old is None:
+        c.execute(insert(table).values(**row, seq=next_seq(c)))
+        return True
+    rank = lambda r: (r["updated_at"], json.dumps({k: r[k] for k in row}, sort_keys=True))
+    if rank(row) <= rank(old):
+        return False
+    c.execute(update(table).where(same).values(**row, seq=next_seq(c)))
+    return True
 
 
 def changes(c: Connection, queries: dict[str, Any], since: int, limit: int) -> tuple[dict[str, list[dict]], int, bool]:

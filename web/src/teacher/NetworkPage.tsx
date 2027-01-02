@@ -157,8 +157,8 @@ function describe({ kind, data: d }: NetEvent, titles: Map<string, string>, peop
     case 'download_cut': return `${d.name}'s download of ${what} was interrupted after ${size(d.bytes)}`
     case 'peer_transfer': return `${d.name} got ${what} from ${people.get(d.source) ?? d.source_name} (${size(d.size)}${d.resumed ? ', resumed' : ''})`
     case 'sync': return `${d.name} sent ${plural(d.items, 'item')} of work`
-    case 'published': return `You published ${`“${d.title}”`}, version ${d.version}`
-    case 'removed': return `You removed “${d.title}”`
+    case 'published': return `${d.teacher ?? 'A teacher'} published “${d.title}”, version ${d.version}`
+    case 'removed': return `${d.teacher ?? 'A teacher'} removed “${d.title}”`
     case 'fetched': return `The hub downloaded “${d.title}” from the web (${size(d.size)})`
     case 'upstream_online': return `Connected to ${d.name}`
     case 'upstream_offline': return `Lost the connection to ${d.name}`

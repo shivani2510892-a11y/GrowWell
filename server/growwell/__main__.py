@@ -5,6 +5,7 @@ import asyncio
 import contextlib
 import logging
 import signal
+import sys
 
 import uvicorn
 
@@ -22,7 +23,7 @@ class Server(uvicorn.Server):
 
 async def serve(cfg: Config) -> None:
     app = create_app(cfg)
-    common = dict(host="0.0.0.0", log_level="warning", ws_ping_interval=10, ws_ping_timeout=10)
+    common = dict(host="0.0.0.0", log_level="warning", ws_ping_interval=10, ws_ping_timeout=10, timeout_keep_alive=60)
     servers = [Server(uvicorn.Config(app, port=cfg.http_port, **common))]
     if cfg.role == "hub":
         certs = app.state.certs
@@ -50,6 +51,8 @@ async def serve(cfg: Config) -> None:
 
 
 def main() -> None:
+    # Lets the live connections get a word in while many requests are being worked on.
+    sys.setswitchinterval(0.001)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     for noisy in ("httpx", "zeroconf"):
         logging.getLogger(noisy).setLevel(logging.WARNING)

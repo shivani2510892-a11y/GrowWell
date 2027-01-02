@@ -3,6 +3,9 @@ import asyncio
 
 import httpx
 from conftest import attempt
+from sqlalchemy import func, select
+
+from growwell.db import records, users
 
 
 class Flaky(httpx.AsyncBaseTransport):
@@ -34,8 +37,9 @@ def sync(hub) -> bool:
 
 
 def counts(hub):
-    view = hub.http.get("/api/teacher/overview", headers=hub.teacher).json()
-    return {s["name"]: s["attempts"] for s in view["students"]}
+    with hub.app.state.db.read() as c:
+        return dict(c.execute(select(users.c.name, func.count()).join(records, records.c.user_id == users.c.id)
+                              .where(records.c.type == "attempt").group_by(users.c.name)).all())
 
 
 def titles(hub):

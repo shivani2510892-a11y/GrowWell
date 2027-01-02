@@ -1,11 +1,11 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { engine, type State, useApp } from '../lib/engine'
 import { mastery, recommend, type Suggestion } from '../lib/recommend'
 import type { Resource } from '../lib/types'
-import { ago, Bar, go, Icon, initials, plural, size } from '../ui'
+import { ago, Bar, Field, go, Icon, initials, plural, Problem, size, useBusy } from '../ui'
 import { LessonPage } from './LessonPage'
 import { QuizPage } from './QuizPage'
-import { SignInAgain } from './Welcome'
+import { Code, SignInAgain } from './Welcome'
 
 const PdfPage = lazy(() => import('./PdfPage'))
 
@@ -29,7 +29,7 @@ export function StudentApp({ route }: { route: string[] }) {
           </div>
         ))}
         {page === 'open' ? (r ? <Open r={r} /> : <p>This is no longer in the library. <a href="#/library">Go to the library</a></p>)
-          : tab === 'library' ? <Library /> : tab === 'nearby' ? <Nearby /> : tab === 'me' ? <Me /> : <Home />}
+          : tab === 'library' ? <Library /> : tab === 'nearby' ? <Nearby /> : tab === 'me' ? <Me /> : tab === 'join' ? <JoinClass given={id} /> : <Home />}
       </main>
       <nav className="tabs" aria-label="Main">
         {([['', 'home', 'Home'], ['library', 'library', 'Library'], ['nearby', 'people', 'Nearby'], ['me', 'chart', 'My work']] as const).map(([to, icon, label]) => (
@@ -65,7 +65,7 @@ function Open({ r }: { r: Resource }) {
 
 function useSuggestions(): Suggestion[] {
   const app = useApp()
-  return recommend({ resources: app.resources, progress: app.progress, records: app.records, held: new Set(app.held.keys()), now: engine.now() })
+  return recommend({ resources: app.resources, progress: app.progress, records: app.records, held: new Set(app.held.keys()), now: engine.now(), mine: engine.mine() })
 }
 
 function Home() {
@@ -77,11 +77,12 @@ function Home() {
     <>
       <h1>Hello, {app.session!.name.split(' ')[0]}</h1>
       {!window.isSecureContext && <a className="card setup" href="#/phone"><Icon name="phone" /><span><b>Use GrowWell without Wi-Fi</b>Set up this device once, while you're near the hub.</span></a>}
+      {!app.classes.length && app.hub === 'online' && !app.session!.needsSignIn && <a className="card setup" href="#/join"><Icon name="people" /><span><b>Join a class</b>Enter the code from your teacher.</span></a>}
       {first ? (
         <section className="card next">
           <h2>{first.why === 'review' ? 'Worth another look' : first.why === 'continue' ? 'Carry on' : 'Up next'}</h2>
           <h3>{first.resource.title}</h3>
-          <p>{first.reason}.</p>
+          <p>{first.reason}.{classOf(app, first.resource) && ` For ${classOf(app, first.resource)}.`}</p>
           {app.held.has(first.resource.id) ? <a className="button primary" href={`#/open/${first.resource.id}`}>{first.resource.kind === 'quiz' ? 'Start the quiz' : 'Open the lesson'}</a> : <GetButton r={first.resource} />}
         </section>
       ) : (
@@ -95,9 +96,11 @@ function Home() {
   )
 }
 
+const classOf = (app: State, r: Resource) => app.classes.find((k) => k.resource_ids.includes(r.id))?.name
+
 function SaveAll() {
-  const app = useApp()
-  const lessons = app.resources.filter((r) => r.kind === 'lesson' && engine.missing(r).length)
+  const app = useApp(), mine = engine.mine()
+  const lessons = app.resources.filter((r) => r.kind === 'lesson' && (!mine || mine.has(r.id)) && engine.missing(r).length)
   const files = new Map(lessons.flatMap((r) => engine.missing(r)).map((r) => [r.sha256, r.size]))
   if (!lessons.length) return null
   return (
@@ -121,19 +124,22 @@ function Topics() {
 function Library() {
   const app = useApp()
   const shown = engine.listed()
-  const subjects = [...new Set(shown.map((r) => r.subject))].sort()
+  const mine = engine.mine(), rest = mine ? shown.filter((r) => !mine.has(r.id)) : shown
+  const subjects = [...new Set(rest.map((r) => r.subject))].sort()
   const order = { lesson: 0, pdf: 1, quiz: 2, image: 3 }
   const saved = shown.filter((r) => app.held.has(r.id)).length
+  const list = (rs: Resource[]) => <ul className="list">{[...rs].sort((a, b) => a.level - b.level || a.topic.localeCompare(b.topic) || order[a.kind] - order[b.kind] || a.title.localeCompare(b.title)).map((r) => <Row key={r.id} r={r} />)}</ul>
+  const others = subjects.map((s) => <section key={s}><h2>{s}</h2>{list(rest.filter((r) => r.subject === s))}</section>)
   return (
     <>
       <h1>Library</h1>
       <p className="muted">{saved} of {shown.length} saved on this device. {saved === shown.length ? '' : app.hub === 'online' ? 'The rest can be saved now.' : 'Connect to the hub, or a classmate, for the rest.'}</p>
       <SaveAll />
-      {subjects.map((s) => (
-        <section key={s}><h2>{s}</h2>
-          <ul className="list">{shown.filter((r) => r.subject === s).sort((a, b) => a.level - b.level || a.topic.localeCompare(b.topic) || order[a.kind] - order[b.kind] || a.title.localeCompare(b.title)).map((r) => <Row key={r.id} r={r} />)}</ul>
-        </section>
-      ))}
+      {app.classes.map((k) => {
+        const theirs = shown.filter((r) => k.resource_ids.includes(r.id))
+        return <section key={k.id}><h2>{k.name}</h2>{k.teacher && <p className="muted">{k.teacher}</p>}{theirs.length ? list(theirs) : <p className="muted">No lessons here yet.</p>}</section>
+      })}
+      {!mine ? others : rest.length > 0 && <details><summary>More in the library ({rest.length})</summary><div className="stack">{others}</div></details>}
     </>
   )
 }
@@ -211,6 +217,21 @@ function Share({ peer, items }: { peer: State['peers'][number]; items: Resource[
   )
 }
 
+function JoinClass({ given = '' }: { given?: string }) {
+  const app = useApp(), [code, setCode] = useState(given), [joined, setJoined] = useState(''), { busy, error, run } = useBusy()
+  if (joined) return <section className="card" role="status"><h1>You're in {joined}</h1><p>Its lessons are now at the top of your library.</p><div className="row"><button onClick={() => { setJoined(''); setCode('') }}>Join another class</button><a className="button primary" href="#/">See my lessons</a></div></section>
+  return (
+    <form className="card" onSubmit={(e) => { e.preventDefault(); void run(async () => setJoined(await engine.joinClass(code))) }}>
+      <h1>Join a class</h1>
+      <p>Each teacher has a code for their class. You can join as many as you need with this one account.</p>
+      <Field label="Class code"><Code value={code} set={setCode} /></Field>
+      {app.hub !== 'online' && <p className="muted">Connect to the hub to join a class.</p>}
+      <Problem>{error}</Problem>
+      <button className="primary" disabled={busy || app.hub !== 'online' || code.trim().length < 6}>Join</button>
+    </form>
+  )
+}
+
 function Me() {
   const app = useApp(), titles = new Map(app.resources.map((r) => [r.id, r]))
   const waiting = new Set(app.pending.map((o) => o.key))
@@ -222,6 +243,10 @@ function Me() {
         <p>{app.hub === 'online' ? `Connected to ${app.info!.name}.` : 'No hub nearby. Your work is safe on this device and will be sent when you reconnect.'} Last sent {ago(app.lastSync, engine.now())}.</p>
         {app.hub === 'online' && <button disabled={app.syncing} onClick={() => void engine.sync()}>Send now</button>}
         {app.rejected.length > 0 && <p className="problem">{plural(app.rejected.length, 'thing')} couldn't be accepted by the hub. Show this to your teacher.</p>}
+      </section>
+      <section><h2>Your classes</h2>
+        {app.classes.length ? <ul className="list">{app.classes.map((k) => <li key={k.id}><span className="what"><Icon name="people" /><span><b>{k.name}</b><small>{k.teacher}</small></span></span></li>)}</ul> : <p className="muted">You aren't in a class yet.</p>}
+        <div className="row"><a className="button" href="#/join"><Icon name="plus" size={18} /> Join a class</a></div>
       </section>
       <section><h2>What you've done</h2>
         {!app.records.length && <p className="muted">Finished lessons and quizzes are listed here.</p>}

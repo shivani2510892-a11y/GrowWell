@@ -168,7 +168,7 @@ def test_editing_an_old_version_is_refused(hub):
 
 def test_setup_only_works_once_and_only_on_the_hub(make_hub):
     hub = make_hub()
-    body = {"hub_name": "Evil", "passcode": "whatever"}
+    body = {"hub_name": "Evil", "teacher_name": "Mallory", "passcode": "whatever"}
     assert hub.http.post("/api/setup", json=body).status_code == 409
     from fastapi.testclient import TestClient
     from growwell.app import create_app
@@ -180,7 +180,7 @@ def test_setup_only_works_once_and_only_on_the_hub(make_hub):
 
 def test_teacher_pages_need_a_teacher(hub):
     asha = hub.join()
-    for path in ("overview", "network", "content", "connect"):
+    for path in ("overview", "network", "content", "connect", "school", "me"):
         assert hub.http.get(f"/api/teacher/{path}", headers=asha.headers).status_code == 401
 
 
@@ -218,9 +218,10 @@ def test_phones_are_given_an_address_they_can_reach():
 
 def test_overview_finds_the_gap(hub):
     quiz = hub.publish()
+    room = hub.add_class("Maths", lessons=[quiz])
     for name, answers in (("Asha", {"a": 1, "b": "1/2"}), ("Ravi", {"a": 1, "b": "2"}), ("Meena", {"a": 1})):
-        hub.join(name).push(attempt(quiz, answers))
-    view = hub.http.get("/api/teacher/overview", headers=hub.teacher).json()
+        hub.join(name, class_code=room["code"]).push(attempt(quiz, answers))
+    view = hub.view(f"classes/{room['id']}").json()
     assert view["topics"][0]["average"] == 67 and len(view["topics"][0]["struggling"]) == 2
     assert view["questions"][0]["prompt"] == "Half?" and view["questions"][0]["right"] == 1
 

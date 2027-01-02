@@ -18,7 +18,7 @@ function App() {
   }
   if (!app.ready) return <p className="loading">Opening your lessons…</p>
   if (route[0] === 'phone') return <PhoneSetup />
-  return app.session ? <StudentApp route={route} /> : <Welcome />
+  return app.session ? <StudentApp route={route} /> : <Welcome code={route[0] === 'join' ? route[1] : ''} />
 }
 
 function UpdateNotice() {

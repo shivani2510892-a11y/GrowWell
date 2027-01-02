@@ -115,7 +115,7 @@ def publish(c: Connection, blobs, hub_id: str, data: bytes, mime: str, fields: d
         "version": (current["version"] + 1) if current else 1, "sha256": sha, "size": len(data), "mime": mime,
         "requires": list(fields.get("requires") or []), "attachments": list(fields.get("attachments") or []),
         "lesson_id": fields.get("lesson_id") or None, "deleted": bool(fields.get("deleted", False)),
-        "hub_id": hub_id, "updated_at": now_ms(),
+        "hub_id": hub_id, "owner_id": current["owner_id"] if current else fields.get("owner_id"), "updated_at": now_ms(),
     }
     _store(c, row, bool(current))
     return row
@@ -150,6 +150,8 @@ def merge(c: Connection, incoming: dict) -> str:
     if current and rank(dict(current)) >= rank(row):
         remember_version(c, row)
         return "unchanged" if rank(dict(current)) == rank(row) else "kept_ours"
+    if current and not row["owner_id"]:
+        row["owner_id"] = current["owner_id"]  # It came through a hub that hasn't been updated yet.
     _store(c, row, bool(current))
     return "updated" if current else "new"
 

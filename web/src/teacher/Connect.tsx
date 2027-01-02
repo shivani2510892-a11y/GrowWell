@@ -3,11 +3,17 @@ import { useEffect, useState } from 'react'
 import { ago, Field, Problem, useBusy } from '../ui'
 import { api, type ConnectInfo, useData } from './api'
 
+export function useQr(text: string) {
+  const [qr, setQr] = useState('')
+  useEffect(() => { if (text) void QRCode.toString(text, { type: 'svg', margin: 2 }).then((s) => setQr(`data:image/svg+xml,${encodeURIComponent(s)}`)) }, [text])
+  return qr
+}
+
 export function Connect() {
-  const { data, error, load } = useData<ConnectInfo>('connect'), [ip, setIp] = useState(''), [qr, setQr] = useState('')
+  const { data, error, load } = useData<ConnectInfo>('connect'), [ip, setIp] = useState('')
   const address = data?.ips.includes(ip) ? ip : data?.ips[0]
   const url = address ? `http://${address}:${data!.http_port}` : ''
-  useEffect(() => { if (url) void QRCode.toString(url, { type: 'svg', margin: 2 }).then((s) => setQr(`data:image/svg+xml,${encodeURIComponent(s)}`)) }, [url])
+  const qr = useQr(url)
   if (!data) return error ? <Problem>{error}</Problem> : <p>Loading…</p>
   return (
     <>
@@ -18,13 +24,14 @@ export function Connect() {
           <div>
             <ol><li>Join the same Wi-Fi as this computer. It doesn't need internet.</li><li>Scan the code, or type this address into a browser:</li></ol>
             <p className="address">{url}</p>
+            <p className="muted">To bring students straight into a class, use the code on that class's page.</p>
             <p>On the student's home page, <b>Use GrowWell without Wi-Fi</b> sets the device up for offline use. Do this once per device.</p>
             {data.ips.length > 1 && <Field label="Address to share" hint="This computer is on more than one network. Pick the one students use."><select value={address} onChange={(e) => setIp(e.target.value)}>{data.ips.map((x) => <option key={x}>{x}</option>)}</select></Field>}
             <p className="muted">{data.discovery ? `Set-up devices find this hub at https://${data.hostname}:${data.https_port}.` : 'Automatic discovery is off, so students need the address above. Check that the firewall allows UDP port 5353.'}</p>
           </div>
         </section>
       ) : <section className="card"><h2>This computer isn't on a network</h2><p>Connect it to a Wi-Fi router or turn on its hotspot. The router doesn't need internet.</p></section>}
-      <Link data={data} load={load} />
+      {data.community_key !== null && <Link data={data} load={load} />}
     </>
   )
 }

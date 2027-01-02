@@ -15,12 +15,17 @@ from urllib.parse import urlsplit
 import httpx
 from sqlalchemy import select, update
 
-from . import content, sync
+from . import content, school, sync
 from .blobs import DiskBlobs
-from .db import fetch_jobs, now_ms, progress, records, resource_versions, resources, rows, users
+from .db import classes, enrolments, fetch_jobs, now_ms, progress, records, resource_versions, resources, rows, set_meta, teachers, users
 
 log = logging.getLogger("growwell")
 BATCH = 200
+# Goes up when hubs start to exchange something new. A hub that has not been updated skips
+# what it doesn't know, so after its update both sides start again from the beginning.
+FORMAT = 2
+SYNCED = {"users": users, "teachers": teachers, "classes": classes, "enrolments": enrolments,
+          "resources": resources, "records": records, "progress": progress}
 
 
 class Upstream:
@@ -43,7 +48,7 @@ class Upstream:
         if url:
             since = int(self.db.get_meta("up_push:" + self.db.get_meta("upstream_id"), "0"))
             with self.db.read() as c:
-                for t in (users, resources, records, progress):
+                for t in SYNCED.values():
                     pending += len(c.execute(select(t.c.seq).where(t.c.seq > since)).all())
         return {"configured": bool(url), "url": url, "name": self.name, "online": self.online, "syncing": self.syncing,
                 "pending": pending, "last_sync": int(self.db.get_meta("upstream_last", "0")) or None, "error": self.error}
@@ -68,6 +73,7 @@ class Upstream:
                 await asyncio.wait_for(self._now.wait(), self.cfg.upstream_interval)
             except asyncio.TimeoutError:
                 pass
+            await asyncio.sleep(1)  # When a whole class sends work, deal with it together.
             self._now.clear()
 
     def _set_online(self, online: bool) -> None:
@@ -96,6 +102,12 @@ class Upstream:
             self.name = info["name"]
             if self.db.get_meta("upstream_id") != info["hub_id"]:
                 self.db.set_meta("upstream_id", info["hub_id"])
+            known, theirs = "up_format:" + info["hub_id"], min(FORMAT, int(info.get("format", 1)))
+            if int(self.db.get_meta(known, "1")) < theirs:
+                with self.db.write() as c:
+                    for key in ("up_push:", "up_pull:"):
+                        set_meta(c, key + info["hub_id"], "0")
+                    set_meta(c, known, str(theirs))
             self._set_online(True)
             self.syncing = True
             self.live.changed()
@@ -152,7 +164,10 @@ class Upstream:
             for row in body["changes"]["resources"] + body["changes"]["versions"]:
                 if not self.blobs.has(row["sha256"]):
                     await self._download(http, row["sha256"])
-            total += await asyncio.to_thread(self._merge, body["changes"])
+            got = await asyncio.to_thread(self._merge, body["changes"])
+            total += got
+            if got:
+                self.live.content_changed()
             more = body["more"]
             self.db.set_meta(key, str(body["cursor"]))
         return total
@@ -230,9 +245,10 @@ class Upstream:
 
 
 def upstream_page(c, since: int):
-    page, cursor, more = sync.changes(c, {
-        "users": select(users), "resources": select(resources), "records": select(records), "progress": select(progress),
-    }, since, BATCH)
+    page, cursor, more = sync.changes(c, {name: select(table) for name, table in SYNCED.items()}, since, BATCH)
+    for t in page["teachers"]:
+        if t["id"] == school.lead_id(c):
+            t["secret_hash"] = ""  # The lead's passcode opens this hub, so it never leaves it.
     ids = {r["id"] for r in page["resources"]}
     page["versions"] = rows(c.execute(select(resource_versions).where(resource_versions.c.resource_id.in_(ids)))) if ids else []
     return page, cursor, more
@@ -242,6 +258,13 @@ def merge_page(c, page: dict) -> int:
     changed = 0
     for row in page.get("users", []):
         changed += sync.merge_user(c, row)
+    for row in page.get("teachers", []):
+        if row["id"] != school.lead_id(c):  # Nobody else can change who runs this hub.
+            changed += sync.merge_latest(c, teachers, row)
+    for row in page.get("classes", []):
+        changed += sync.merge_latest(c, classes, row)
+    for row in page.get("enrolments", []):
+        changed += sync.merge_latest(c, enrolments, row)
     for row in page.get("resources", []):
         changed += content.merge(c, row) in ("new", "updated")
     for v in page.get("versions", []):

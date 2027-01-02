@@ -9,6 +9,7 @@ interface Input {
   resources: Resource[]; progress: Map<string, Progress>; records: LearningRecord[]
   /** Ids on this device. */ held: Set<string>
   now: number
+  /** What the student's classes cover. Empty if they aren't in a class. */ mine?: Set<string> | null
 }
 
 /** 0–100 for one quiz. Recent attempts count most, so one bad day fades once a student improves. */
@@ -18,7 +19,7 @@ export function mastery(records: LearningRecord[], quizId: string): number | nul
   return scores.length ? scores.reduce((m, s) => 0.35 * m + 0.65 * s) : null
 }
 
-export function recommend({ resources, progress, records, held, now }: Input): Suggestion[] {
+export function recommend({ resources, progress, records, held, now, mine }: Input): Suggestion[] {
   const live = resources.filter((r) => !r.deleted)
   const byId = new Map(live.map((r) => [r.id, r]))
   const quizOf = new Map(live.filter((r) => r.kind === 'quiz' && r.lesson_id).map((r) => [r.lesson_id!, r]))
@@ -27,7 +28,8 @@ export function recommend({ resources, progress, records, held, now }: Input): S
   const out = new Map<string, Suggestion>()
   const add = (resource: Resource, why: Suggestion['why'], weight: number, reason: string) => {
     // A lesson that can be opened right now beats a slightly better one that can't.
-    const s = { resource, why, reason, weight: weight + (held.has(resource.id) ? 15 : 0) }
+    // Anything for the student's own classes comes before the rest of the library.
+    const s = { resource, why, reason, weight: weight + (held.has(resource.id) ? 15 : 0) + (mine?.has(resource.id) ? 1000 : 0) }
     if ((out.get(resource.id)?.weight ?? -1) < s.weight) out.set(resource.id, s)
   }
 

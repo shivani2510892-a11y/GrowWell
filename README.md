@@ -17,9 +17,13 @@ You need [Python 3.10 or newer](https://www.python.org/downloads/). The first ru
 
 Then:
 
-1. Open <http://localhost:8080> on that computer, name the hub and choose a passcode.
-2. Open **Connect** and scan the QR code with a phone on the same Wi-Fi.
+1. Open <http://localhost:8080> on that computer, name the hub, and enter your name and a passcode. You are the **lead teacher**.
+2. Choose **New class**, then scan the class's QR code with a phone on the same Wi-Fi.
 3. On the phone, join as a student, then follow **Use GrowWell without Wi-Fi** once to set it up for offline use.
+
+To add other teachers, open **School**. Each one gets their own passcode and makes their own classes.
+
+**Updating a hub from before teachers had their own sign-ins?** Replace the files and start it as usual. It asks once for your name and the passcode you already use. Your lessons, students and results stay, and existing students go into a class called **My class**. The hub first saves a copy of its data as `growwell-before-update.db`, next to the original.
 
 If a phone can't open the address, check that it's on the same Wi-Fi as the hub. On Windows, also check that the firewall allows Python on that network. Windows treats many Wi-Fi networks as public and blocks them unless you allow it.
 
@@ -35,6 +39,7 @@ The Wi-Fi doesn't need internet, so any router works. Windows' own Mobile Hotspo
 | **Community hub** | A laptop holds the library and serves it on the local network. Teachers can queue a web link, and the hub downloads it when it next has internet. |
 | **Phone to phone** | Students send files directly to each other over WebRTC. Every file is checked against its SHA-256 checksum. |
 | **Sync** | Work queues on the device and sends itself when the hub is back. Interrupted downloads continue where they stopped. |
+| **Teachers and classes** | Each teacher has their own sign-in and classes, and sees only their own students. A student joins any number of classes with one account, using a code from each teacher. |
 | **Teacher dashboard** | Write lessons and quizzes, see who needs help with which topic, and reset PINs. |
 | **Suggestions** | The app picks what to study next from quiz results, finished lessons and what is saved. It works offline. |
 | **Live network map** | Shows real devices, transfers and waiting work as they happen. |
@@ -62,7 +67,7 @@ cd web && npm run build                   # rebuilds what the hub serves
 cd web && npm test                        # marking, suggestions, device storage
 cd server && pip install -r requirements-dev.txt && python -m pytest
 cd web && node tests/e2e.mjs              # real hub and browsers; needs Linux, Chrome and certutil
-cd server && python tests/load.py http://localhost:8080 100
+cd server && python tests/load.py http://localhost:8080 220 6   # a school at once; needs a new, empty hub
 ```
 
 Built with FastAPI, SQLAlchemy, React, Vite, IndexedDB, a service worker, WebRTC and mDNS.
